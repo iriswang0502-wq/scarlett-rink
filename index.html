@@ -444,7 +444,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;b
         <input id="awardNote" placeholder="Note (optional): great backcheck, 2 assists...">
         <label class="help" style="display:flex;align-items:center;gap:8px">When<input id="awardDate" type="date" style="flex:1"></label>
         <div class="pfields">
-          <label>Pucks<input id="awardPk" type="number" min="0" max="999" inputmode="numeric"></label>
+          <label>Pucks (max 50)<input id="awardPk" type="number" min="0" max="50" inputmode="numeric"></label>
           <label>XP<input id="awardXp" type="number" min="0" max="9999" inputmode="numeric"></label>
         </div>
         <div class="actions"><button class="btn" id="awardBtn">Award</button><span class="help" id="awardPreview"></span></div>
@@ -484,6 +484,11 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;b
       <p class="help" id="syncStatus" style="margin:8px 0 0"></p>
     </div>
     <div class="card">
+      <h2>Puck ledger</h2>
+      <p class="help">Every puck in or out, with the reason and which device did it. Balance now: <b class="num" id="ledgerBalance"></b></p>
+      <div class="log" id="ledgerList" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
       <h2>Progress report</h2>
       <p class="help">A plain-text summary of the last 4 weeks. Copy it and paste it into a chat with Claude, or just read it yourself on Sunday night.</p>
       <textarea id="report" aria-label="Progress report" style="min-height:160px"></textarea>
@@ -492,8 +497,8 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;b
     <div class="card">
       <h2>Backup</h2>
       <p class="help">Everything is saved on this device only. Copy this text somewhere safe now and then, and paste it back to restore.</p>
-      <textarea id="backup" aria-label="Backup data"></textarea>
-      <div class="actions" style="margin-top:8px"><button class="btn ghost" id="copyBackup">Copy</button><button class="btn ghost" id="restoreBackup">Restore from text above</button></div>
+      <textarea id="backup" aria-label="Backup data" readonly></textarea>
+      <div class="actions" style="margin-top:8px"><button class="btn ghost" id="copyBackup">Copy</button><button class="btn ghost" id="editBackup">Paste a backup to restore…</button><button class="btn danger" id="restoreBackup" hidden>Restore now (replaces everything)</button></div>
     </div>
     <div class="card">
       <h2>Game results</h2>
@@ -574,7 +579,13 @@ const OUTFITS=[
   {id:'captain',ico:'🅲',t:"Captain's C",d:'Leader on and off the ice.',cost:120},
   {id:'stick',ico:'🏒',t:'Golden stick',d:'Only for snipers.',cost:180},
   {id:'mask',ico:'🥅',t:'Goalie mask',d:'Nothing gets past you.',cost:150},
-  {id:'crown',ico:'👑',t:'Crown',d:'Rink royalty. Level 10 look.',cost:300}
+  {id:'crown',ico:'👑',t:'Crown',d:'Rink royalty. Level 10 look.',cost:300},
+  {id:'headband',ico:'🎀',t:'Lucky headband',d:'Game-day ritual, now official.',cost:120},
+  {id:'socks',ico:'🧦',t:'Lucky socks',d:'Never washed. Never losing.',cost:140},
+  {id:'medal',ico:'🥇',t:'Gold medal',d:'For the podium pose.',cost:250},
+  {id:'cape',ico:'🦸',t:'Super cape',d:'Flies down the wing.',cost:320},
+  {id:'wings',ico:'🪽',t:'Skate wings',d:'Fastest puck on the pond.',cost:400},
+  {id:'fire',ico:'🔥',t:'On fire',d:'Flames behind you. Literally.',cost:500}
 ];
 const THEMES=[
   {id:'navy',t:'Classic navy',a:'#143b7a',b:'#0f1f3d',s:'#ffffff',ab:'',cost:0,g:'Basics'},
@@ -612,7 +623,13 @@ const RINK=[
   {id:'crowd',ico:'👥',t:'Fans in the stands',d:'A crowd that comes to watch you.',cost:160},
   {id:'zam',ico:'🚜',t:'Zamboni',d:'Fresh ice every day.',cost:200},
   {id:'banner',ico:'🏆',t:'Championship banner',d:'Raised to the rafters.',cost:250},
-  {id:'lights',ico:'💡',t:'Arena lights',d:'Big-league lighting rig.',cost:300}
+  {id:'lights',ico:'💡',t:'Arena lights',d:'Big-league lighting rig.',cost:300},
+  {id:'snow',ico:'❄️',t:'Snow day',d:'Outdoor-classic vibes.',cost:180},
+  {id:'mascot',ico:'🐻',t:'Team mascot',d:'A bear who cheers only for you.',cost:260},
+  {id:'jumbo',ico:'📺',t:'Jumbotron',d:'Your name in lights at centre ice.',cost:350},
+  {id:'fireworks',ico:'🎆',t:'Fireworks',d:'Every goal, every time.',cost:420},
+  {id:'trophy',ico:'🏆',t:'Trophy case',d:'Fills with your badges.',cost:480},
+  {id:'parade',ico:'🚌',t:'Championship parade',d:'The bus. The crowd. The cup.',cost:650}
 ];
 const SHOP=[
   {id:'freeze',ico:'🧊',t:'Streak freeze',d:'Protects one missed day. Hold up to 3. You also earn one free every 7 days in a row.',cost:40},
@@ -654,7 +671,10 @@ function syncReady(){return !!(SYNC.projectId&&SYNC.apiKey&&syncCode);}
 function syncUrl(){return `https://firestore.googleapis.com/v1/projects/${SYNC.projectId}/databases/(default)/documents/rinks/${encodeURIComponent(syncCode)}?key=${SYNC.apiKey}`;}
 function setSyncStatus(st,msg){syncState=st;const el=document.getElementById('syncStatus');if(el)el.textContent=msg||'';}
 let syncedAt=0;  /* the remote version this device last saw */
-function takeRemote(remote,rt){const localDays=S.days;S=remote;S.days=mergeDays(remote.days||{},localDays||{});load(true);S.updatedAt=rt;saveLocal();syncedAt=rt;render();}
+function takeRemote(remote,rt){const localDays=S.days,before=Number(S.pucks)||0,localLedger=S.ledger||[];S=remote;S.days=mergeDays(remote.days||{},localDays||{});load(true);
+  const seen=new Set((S.ledger||[]).map(l=>l.t+'|'+l.dev));for(const l of localLedger){if(!seen.has(l.t+'|'+l.dev))S.ledger.push(l);}S.ledger.sort((a,b)=>a.t-b.t);if(S.ledger.length>600)S.ledger=S.ledger.slice(-600);
+  const diff=(Number(S.pucks)||0)-before;if(Math.abs(diff)>=100)ledger(0,`Balance changed by ${diff>0?'+':''}${diff} after sync from another device`);
+  S.updatedAt=rt;saveLocal();syncedAt=rt;render();}
 async function fetchRemote(){const r=await fetch(syncUrl());if(r.status===404)return null;if(!r.ok)throw new Error('HTTP '+r.status);const doc=await r.json();return {remote:JSON.parse(doc.fields.data.stringValue),rt:Number(doc.fields.updatedAt?.integerValue||0)};}
 async function writeRemote(){const body={fields:{data:{stringValue:JSON.stringify(S)},updatedAt:{integerValue:String(S.updatedAt||0)}}};
   const r=await fetch(syncUrl(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);syncedAt=S.updatedAt;}
@@ -667,7 +687,8 @@ async function syncPush(){if(!syncReady())return;try{
   okStatus();}catch(e){errStatus();}}
 function schedulePush(){if(!syncReady())return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPush,1500);}
 function mergeDays(a,b){const out={...a};for(const k in b){const x=out[k],y=b[k];if(!x){out[k]=y;continue;}
-  const pick=(y.done||[]).length>(x.done||[]).length?y:x;out[k]={...x,...y,...pick,done:Array.from(new Set([...(x.done||[]),...(y.done||[])])),extras:(x.extras||[]).length>=(y.extras||[]).length?x.extras:y.extras};}return out;}
+  const pick=(y.done||[]).length>(x.done||[]).length?y:x;out[k]={...x,...y,...pick,done:Array.from(new Set([...(x.done||[]),...(y.done||[])])),extras:mergeExtras(x.extras,y.extras)};}return out;}
+function mergeExtras(a,b){const out=(a||[]).slice();const key=e=>[e.id,e.t,e.stars,e.pucks,e.xp,e.note].join('|');const have=new Set(out.map(key));for(const e of (b||[])){if(!have.has(key(e))){out.push(e);have.add(key(e));}}return out;}
 async function syncPull(first){if(!syncReady())return;try{
   const got=await fetchRemote();
   if(!got){await writeRemote();okStatus();return;}
@@ -681,12 +702,19 @@ function renderSync(){const code=document.getElementById('syncCode'),con=documen
   code.value=syncCode;off.hidden=!syncCode;con.textContent=syncCode?'Change code':'Connect';
   if(!syncCode)setSyncStatus('off','Not connected. Data stays on this device only.');}
 
+/* ---------- puck ledger: every change is recorded with a reason ---------- */
+let deviceLabel='';try{deviceLabel=localStorage.getItem('scarletts-rink-device')||'';}catch(e){}
+if(!deviceLabel){deviceLabel=(/iPad/.test(navigator.userAgent)?'iPad':/iPhone/.test(navigator.userAgent)?'iPhone':'computer')+'-'+Math.random().toString(36).slice(2,6);try{localStorage.setItem('scarletts-rink-device',deviceLabel);}catch(e){}}
+function ledger(delta,reason){if(!S.ledger)S.ledger=[];S.ledger.push({t:Date.now(),d:delta,r:reason,dev:deviceLabel,b:S.pucks});if(S.ledger.length>600)S.ledger=S.ledger.slice(-600);}
+function addPucks(n,reason){n=Math.round(Number(n)||0);if(n<=0)return 0;S.pucks=(Number(S.pucks)||0)+n;ledger(n,reason);return n;}
+function spendPucks(n,reason){n=Math.round(Number(n)||0);if(n<=0)return true;if((Number(S.pucks)||0)<n)return false;S.pucks=(Number(S.pucks)||0)-n;ledger(-n,reason);return true;}
+
 /* ---------- storage ---------- */
 let S;
 function load(fromRemote){
   if(!fromRemote){try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);}}catch(e){}}
   if(!S||!S.drills){S={name:'Scarlett',drills:structuredClone(DEFAULT_DRILLS),rewards:structuredClone(DEFAULT_REWARDS),days:{},freezes:0,settled:null,badges:[]};}
-  if(S.pucks==null)S.pucks=0;if(S.freezeAt==null)S.freezeAt=0;
+  if(S.pucks==null||!isFinite(Number(S.pucks)))S.pucks=0;S.pucks=Math.max(0,Math.round(Number(S.pucks)));if(S.freezeAt==null)S.freezeAt=0;if(!S.ledger)S.ledger=[];
   if(!S.profile)S.profile={num:'',pos:'Forward',team:'',motto:'',hero:''};
   if(!S.goals)S.goals=[];S.goals.forEach(g=>{if(!g.track)g.track='tick';if(!g.created)g.created=today();});
   if(!S.games)S.games=[];
@@ -741,7 +769,7 @@ function dayInfo(k){const r=S.days[k]||{done:[]};const catFull={},seen={};let sh
 function questsFor(k){let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const pool=QUESTS.slice();const out=[];
   while(out.length<3&&pool.length){h=(h*1103515245+12345)>>>0;out.push(pool.splice(h%pool.length,1)[0]);}return out;}
 function grantQuests(){const t=today();const r=dayRec(t);r.quests=r.quests||[];const info=dayInfo(t);
-  for(const q of questsFor(t)){if(!r.quests.includes(q.id)&&q.prog(info)>=q.goal){r.quests.push(q.id);S.pucks+=q.pk;setTimeout(()=>toast(`Quest done! +${q.pk} pucks`),600);}}save();}
+  for(const q of questsFor(t)){if(!r.quests.includes(q.id)&&q.prog(info)>=q.goal){r.quests.push(q.id);addPucks(q.pk,'Quest: '+q.t);setTimeout(()=>toast(`Quest done! +${q.pk} pucks`),600);}}save();}
 function levelOf(xp){let l=1;for(let i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i])l=i+1;}return l;}
 function stats(){
   const cat={stick:0,shoot:0,fit:0},catDays={stick:0,shoot:0,fit:0};let totalDone=0,fullDays=0,extras=0,threeStar=0;
@@ -761,7 +789,13 @@ function drawMascot(mood){
     (w('visor')?`<path d="M26 44h48v6q0 4-4 4H30q-4 0-4-4z" fill="#111" opacity=".85"/><path d="M28 45h44" stroke="#9fd" stroke-width="1.5" opacity=".6"/>`:'')+
     (w('mask')?`<path d="M24 40q26-10 52 0v22q-26 10-52 0z" fill="#fff" opacity=".92"/><g stroke="#333" stroke-width="2"><path d="M30 48h40M30 56h40M38 44v22M50 44v22M62 44v22"/></g>`:'')+
     (w('captain')?`<circle cx="22" cy="56" r="8" fill="#fff"/><text x="22" y="60" text-anchor="middle" font-family="Bungee,Arial Black" font-size="10" fill="#e6262f">C</text>`:'')+
-    (w('stick')?`<path d="M80 20l10 50" stroke="#ffc233" stroke-width="5" stroke-linecap="round"/><path d="M90 70l8 4" stroke="#ffc233" stroke-width="6" stroke-linecap="round"/>`:'');
+    (w('stick')?`<path d="M80 20l10 50" stroke="#ffc233" stroke-width="5" stroke-linecap="round"/><path d="M90 70l8 4" stroke="#ffc233" stroke-width="6" stroke-linecap="round"/>`:'')+
+    (w('headband')?`<path d="M16 34q34-10 68 0" stroke="#ff4fa3" stroke-width="5" fill="none"/><circle cx="24" cy="30" r="5" fill="#ff4fa3"/><circle cx="18" cy="26" r="3" fill="#ff4fa3"/>`:'')+
+    (w('socks')?`<rect x="30" y="74" width="12" height="10" rx="3" fill="#1fae5f"/><rect x="58" y="74" width="12" height="10" rx="3" fill="#1fae5f"/><rect x="30" y="76" width="12" height="2" fill="#ffc233"/><rect x="58" y="76" width="12" height="2" fill="#ffc233"/>`:'')+
+    (w('medal')?`<path d="M44 60l6 10 6-10" stroke="#e6262f" stroke-width="3" fill="none"/><circle cx="50" cy="72" r="6" fill="#ffc233" stroke="#c98a00" stroke-width="1.5"/>`:'')+
+    (w('cape')?`<path d="M14 40q-10 20 0 42l10-6 2-30z" fill="#e6262f"/><path d="M86 40q10 20 0 42l-10-6-2-30z" fill="#e6262f"/>`:'')+
+    (w('wings')?`<path d="M10 56q-10-14 8-20 4 10 6 18z" fill="#dff3ff" stroke="#5b9cf0" stroke-width="1.5"/><path d="M90 56q10-14-8-20-4 10-6 18z" fill="#dff3ff" stroke="#5b9cf0" stroke-width="1.5"/>`:'')+
+    (w('fire')?`<path d="M6 70q4-16 10-20-2 10 6 12 2-8 8-10-4 14 2 20z" fill="#ff8a3d"/><path d="M8 70q3-10 7-13 0 7 5 8 1-5 5-6-3 9 1 13z" fill="#ffc233"/>`:'');
   m.innerHTML=`<ellipse cx="50" cy="72" rx="36" ry="12" fill="#000" opacity=".35"/><rect x="14" y="36" width="72" height="36" rx="36" ry="12" fill="#1a1a1a"/><ellipse cx="50" cy="36" rx="36" ry="12" fill="#2d2d2d"/><rect x="14" y="36" width="72" height="30" fill="#1a1a1a"/><ellipse cx="50" cy="66" rx="36" ry="12" fill="#1a1a1a"/><ellipse cx="50" cy="36" rx="36" ry="12" fill="#333"/>${w('mask')?'':eyes+mouth}${gear}`;
 }
 
@@ -779,7 +813,7 @@ function render(){
   $('xpFill').style.width=Math.min(100,(st.xp-base)/(next-base)*100)+'%';
   $('xpText').textContent=`${st.xp} / ${next} XP`;
   const wf=weekFull();$('weekText').textContent=`${wf} / 7`;$('ringArc').style.strokeDashoffset=163.4*(1-wf/7);
-  $('freezeText').textContent=S.freezes;$('puckNum').textContent=S.pucks;$('shopPucks').textContent=S.pucks;
+  $('freezeText').textContent=S.freezes;$('puckNum').textContent=S.pucks;$('shopPucks').textContent=S.pucks;$('ledgerBalance').textContent=S.pucks;
   const full=isFull(t);$('completeBanner').hidden=!full;
   const frozen=!!(S.days[t]&&S.days[t].frozen);$('frozenBanner').hidden=!frozen||full;
   $('restBtn').disabled=frozen||full;$('restBtn').textContent=frozen?'Freeze used today':full?'Not needed today':`Use a freeze (${S.freezes} left)`;
@@ -832,10 +866,10 @@ function toggle(id){
   if(i<0){const d=S.drills.find(d=>d.id===id);toast(`+${(d?d.pts:0)*(r.double?2:1)} XP`);}
   if(nowFull&&!wasFull){
     confetti();if(!r.fullAt)r.fullAt=new Date().getHours();
-    if(!r.fullBonus){r.fullBonus=true;S.pucks+=2;}
+    if(!r.fullBonus){r.fullBonus=true;addPucks(2,'Full day '+t);}
     if(r.frozen&&r.manualFreeze){r.frozen=false;r.manualFreeze=false;S.freezes=Math.min(MAX_FREEZES,S.freezes+1);setTimeout(()=>toast('You did it anyway! Freeze refunded'),1800);}
     setTimeout(()=>toast('GOAL! Day complete · +2 pucks'),300);
-    if(weekFull()===7&&!(r.weekBonus)){r.weekBonus=true;S.pucks+=10;setTimeout(()=>toast('Perfect week! +10 pucks'),2400);}
+    if(weekFull()===7&&!(r.weekBonus)){r.weekBonus=true;addPucks(10,'Perfect week');setTimeout(()=>toast('Perfect week! +10 pucks'),2400);}
     const cs=currentStreak();if(cs>0&&cs%7===0&&(S.freezeAt||0)<cs){S.freezeAt=cs;if(S.freezes<MAX_FREEZES){S.freezes++;setTimeout(()=>toast(`${cs} days in a row! +1 streak freeze`),3000);}else setTimeout(()=>toast(`${cs} days in a row! Freeze bank is full`),3000);}
   }
   const lvAfter=levelOf(totalXp());if(lvAfter>lvBefore){setTimeout(()=>{confetti();toast(`Level up! You're a ${TITLES[lvAfter-1]}`);},1200);}
@@ -885,7 +919,9 @@ function renderCoach(){
     btns[btns.length-1].onclick=()=>{S.rewards=S.rewards.filter(x=>x!==r);save();render();};
     $('rewardEditor').appendChild(el);
   }
-  $('backup').value=JSON.stringify(S);
+  if($('backup').readOnly)$('backup').value=JSON.stringify(S);
+  const led=(S.ledger||[]).slice(-40).reverse();
+  $('ledgerList').innerHTML=led.length?led.map(l=>`<div class="l"><span class="d">${new Date(l.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${new Date(l.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span><span>${esc(l.r)}<span class="help"> · ${esc(l.dev||'')}</span></span><span class="num" style="color:${l.d>0?'var(--good)':'var(--accent)'};font-weight:700">${l.d>0?'+':''}${l.d}</span></div>`).join(''):'<p class="help" style="margin:0">No puck changes recorded yet.</p>';
 }
 
 function extraRow(e){return `<div class="extra"><div class="ico">${EXTRAS.find(x=>x.id===e.id)?.ico||'⭐'}</div><div><div>${esc(e.t)} <span class="stars">${'★'.repeat(e.stars)}</span></div>${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div><div class="pk num">+${e.pucks} 🏒 · +${e.xp} XP</div></div>`;}
@@ -907,6 +943,12 @@ function renderRink(st){const has=id=>S.rink.includes(id);const th=THEMES.find(x
   if(has('lamp'))g+=`<circle cx="30" cy="112" r="5" fill="#ff2a2a"/><circle cx="370" cy="112" r="5" fill="#ff2a2a"/><circle cx="30" cy="112" r="9" fill="#ff2a2a" opacity=".25"/><circle cx="370" cy="112" r="9" fill="#ff2a2a" opacity=".25"/>`;
   if(has('bench'))g+=`<rect x="120" y="52" width="70" height="8" rx="2" fill="${th.a}"/><rect x="210" y="52" width="70" height="8" rx="2" fill="${th.a}"/>`;
   if(has('zam'))g+=`<g transform="translate(290 170)"><rect x="0" y="4" width="44" height="18" rx="4" fill="#2b6fd6"/><rect x="26" y="-6" width="16" height="12" rx="2" fill="#5b9cf0"/><circle cx="10" cy="24" r="5" fill="#111"/><circle cx="34" cy="24" r="5" fill="#111"/><path d="M-30 20h30" stroke="#fff" stroke-width="6" opacity=".9"/></g>`;
+  if(has('snow'))g+=`<g fill="#fff" opacity=".9">${Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%400}" cy="${(i*53)%220}" r="${1+(i%3)}"/>`).join('')}</g>`;
+  if(has('mascot'))g+=`<g transform="translate(60 40)"><circle cx="0" cy="0" r="9" fill="#8a5a2b"/><circle cx="-7" cy="-7" r="4" fill="#8a5a2b"/><circle cx="7" cy="-7" r="4" fill="#8a5a2b"/><circle cx="-3" cy="-2" r="1.5" fill="#000"/><circle cx="3" cy="-2" r="1.5" fill="#000"/><ellipse cx="0" cy="3" rx="3" ry="2" fill="#000"/><rect x="-8" y="9" width="16" height="10" rx="3" fill="${th.a}"/></g>`;
+  if(has('jumbo'))g+=`<rect x="140" y="2" width="120" height="30" rx="4" fill="#111" stroke="#9fb2c9" stroke-width="2"/><text x="200" y="14" text-anchor="middle" font-family="Bungee,Arial Black" font-size="8" fill="#5b9cf0">${esc((S.name||'').toUpperCase())}${S.profile?.num?' #'+S.profile.num:''}</text><text x="200" y="26" text-anchor="middle" font-family="Rubik,sans-serif" font-size="7" fill="#ffc233">LEVEL ${st.level} · ${TITLES[st.level-1]}</text>`;
+  if(has('fireworks'))g+=`<g>${[[40,30],[360,26],[300,40]].map(([x,y])=>`<g transform="translate(${x} ${y})">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="0" x2="${Math.cos(a*Math.PI/180)*14}" y2="${Math.sin(a*Math.PI/180)*14}" stroke="${['#ff4fa3','#ffc233','#5b9cf0'][x%3]}" stroke-width="2" stroke-linecap="round"/>`).join('')}</g>`).join('')}</g>`;
+  if(has('trophy'))g+=`<g transform="translate(330 48)"><rect x="-26" y="-10" width="52" height="16" rx="3" fill="#2b2b2b" stroke="#ffc233"/><g fill="#ffc233">${Array.from({length:Math.min(6,S.badges.length)},(_,i)=>`<circle cx="${-20+i*8}" cy="-2" r="3"/>`).join('')}</g></g>`;
+  if(has('parade'))g+=`<g transform="translate(60 180)"><rect x="0" y="0" width="60" height="20" rx="5" fill="#ffc233"/><rect x="6" y="4" width="48" height="8" rx="2" fill="#fff"/><circle cx="14" cy="22" r="5" fill="#111"/><circle cx="46" cy="22" r="5" fill="#111"/><path d="M30 0v-8l-5 3 5-10 5 10-5-3" fill="#e6262f"/></g>`;
   // mascot (reuse today's drawing)
   g+=`<g transform="translate(165 95) scale(0.7)">${document.getElementById('mascot').innerHTML}</g>`;
   $('rink').innerHTML=g;
@@ -936,7 +978,7 @@ function renderProfile(st){const p=S.profile;
     const chk=g.done?'<button class="chk" aria-label="Done">✓</button>':(!tracked||reached)?`<button class="${tracked?'claim':'chk'}" aria-label="Mark done">${tracked?'Claim!':''}</button>`:'<span></span>';
     return `<div class="goal ${g.done?'done':''}" data-id="${g.id}">${chk}<div><div class="gt">${esc(g.text)}</div>${bar}<div class="gd">${prog}${GOAL_LABEL[g.span]} · ${GOAL_PK[g.span]} pucks${g.done?' · done '+g.doneOn.slice(5):''} ${left}</div></div>${action}<button class="x" aria-label="Remove goal">✕</button></div>`;}).join('')||'<p class="help" style="margin:0">No goals yet. What do you want to nail this week?</p>';
   $('goalList').querySelectorAll('.goal').forEach(el=>{const g=S.goals.find(x=>x.id===el.dataset.id);
-    const fin=()=>{if(g.done)return;g.done=true;g.doneOn=today();S.pucks+=GOAL_PK[g.span];save();confetti();toast(`Goal smashed! +${GOAL_PK[g.span]} pucks`);render();};
+    const fin=()=>{if(g.done)return;g.done=true;g.doneOn=today();addPucks(GOAL_PK[g.span],'Goal: '+g.text);save();confetti();toast(`Goal smashed! +${GOAL_PK[g.span]} pucks`);render();};
     el.querySelector('.chk')?.addEventListener('click',fin);el.querySelector('.claim')?.addEventListener('click',fin);
     el.querySelector('.plus')?.addEventListener('click',()=>{g.count=(g.count||0)+1;save();if(g.count>=g.target)toast('Target reached! Tap Claim');render();});
     el.querySelector('.x').onclick=()=>{S.goals=S.goals.filter(x=>x!==g);save();render();};});
@@ -978,13 +1020,13 @@ function renderGames(){
       if(total>0&&hits===total)pk+=GAME_PK.all;
       g.result=res;g.hits=hits;g.pucks=pk;
       if(S.settings.confirmGames&&pk>0){g.pending=true;save();render();toast(`${hits} of ${total} targets. Waiting for Coach to OK the pucks.`);return;}
-      S.pucks+=pk;save();checkBadges();render();
+      addPucks(pk,`Game vs ${g.opp||'?'} ${g.date}`);g.paid=true;save();checkBadges();render();
       if(pk>0){confetti();toast(`${res.goals||0} G, ${res.assists||0} A · +${pk} pucks`);}else toast('Logged. Next game, new targets.');});});
 }
 function renderPending(){const pend=S.games.filter(g=>g.pending);$('pendingCard').hidden=!pend.length;$('confirmGames').checked=!!S.settings.confirmGames;
   $('pendingList').innerHTML=pend.map(g=>`<div class="pending" data-id="${g.id}"><div><b>vs ${esc(g.opp||'?')}</b> · ${g.date}</div><div class="help">${g.result.goals||0} goals, ${g.result.assists||0} assists${g.targets.shots!=null?`, ${g.result.shots||0} shots`:''} · targets: ${['goals','assists','shots'].filter(k=>g.targets[k]!=null).map(k=>`${k} ${g.result[k]} of ${g.targets[k]}`).join(', ')||'none'}${g.effort?` · effort ${g.result.effortDone?'✓':'✗'}`:''} → ${g.pucks} pucks</div><div class="actions"><button class="btn" data-act="ok">Confirm, pay ${g.pucks} pucks</button><button class="btn ghost" data-act="back">Send back</button></div></div>`).join('');
   $('pendingList').querySelectorAll('.pending').forEach(el=>{const g=S.games.find(x=>x.id===el.dataset.id);
-    el.querySelector('[data-act=ok]').onclick=()=>{g.pending=false;S.pucks+=g.pucks;save();checkBadges();render();toast(`Paid ${g.pucks} pucks`);};
+    el.querySelector('[data-act=ok]').onclick=()=>{if(g.paid){g.pending=false;save();render();return;}g.pending=false;g.paid=true;addPucks(g.pucks,`Game vs ${g.opp||'?'} ${g.date} (confirmed)`);save();checkBadges();render();toast(`Paid ${g.pucks} pucks`);};
     el.querySelector('[data-act=back]').onclick=()=>{g.pending=false;g.result=null;g.hits=0;g.pucks=0;save();render();toast('Sent back for her to re-enter');};});}
 $('confirmGames').onchange=()=>{S.settings.confirmGames=$('confirmGames').checked;save();};
 $('gEffort').onchange=()=>{$('gEffortCustom').hidden=$('gEffort').value!=='custom';};
@@ -995,7 +1037,7 @@ $('gAdd').onclick=()=>{const t={};[['goals','gGoals'],['assists','gAssists'],['s
   ['gOpp','gGoals','gAssists','gShots','gEffortCustom'].forEach(id=>$(id).value='');$('gDate').value=today();save();render();toast('Targets set. Go get them!');};
 
 /* ---------- awards (parent) ---------- */
-let awardSel=EXTRAS[0].id,awardStars=0;
+let awardSel=EXTRAS[0].id,awardStars=0,awardConfirm=false;
 function renderAward(){
   $('awardOpts').innerHTML=EXTRAS.map(x=>`<button class="opt" data-id="${x.id}" aria-pressed="${x.id===awardSel}">${x.ico} ${x.t}</button>`).join('');
   $('awardOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{awardSel=b.dataset.id;renderAward();});
@@ -1009,12 +1051,13 @@ function renderAward(){
 $('awardBtn').onclick=()=>{const x=EXTRAS.find(e=>e.id===awardSel);if(!awardStars){toast('Pick a star rating first');return;}
   let k=$('awardDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||k>today())k=today();
   const r=dayRec(k);r.extras=r.extras||[];
-  const pk=Math.max(0,Math.min(999,Math.round(Number($('awardPk').value))||0)),xp=Math.max(0,Math.min(9999,Math.round(Number($('awardXp').value))||0));
+  const pk=Math.max(0,Math.min(50,Math.round(Number($('awardPk').value))||0)),xp=Math.max(0,Math.min(500,Math.round(Number($('awardXp').value))||0));
+  if(pk>20&&!awardConfirm){awardConfirm=true;$('awardBtn').textContent=`Really award ${pk} pucks? Tap again`;toast(`${pk} pucks is a lot. Tap Award again to confirm.`);return;}
   const note=$('awardNote').value.trim();
   r.extras.push({id:x.id,t:x.id==='other'&&note?note:x.t,stars:awardStars,note:x.id==='other'?'':note,pucks:pk,xp:xp});
-  S.pucks+=pk;$('awardNote').value='';awardStars=0;$('awardDate').value=today();save();checkBadges();render();confetti();toast(`Awarded for ${k===today()?'today':k}! +${pk} pucks`);showView(k===today()?'today':'progress');};
+  addPucks(pk,`Extra: ${x.id==='other'&&note?note:x.t} ${'★'.repeat(awardStars)} ${k}`);awardConfirm=false;$('awardBtn').textContent='Award';$('awardNote').value='';awardStars=0;$('awardDate').value=today();save();checkBadges();render();confetti();toast(`Awarded for ${k===today()?'today':k}! +${pk} pucks`);showView(k===today()?'today':'progress');};
 
-['awardPk','awardXp'].forEach(id=>$(id).addEventListener('input',()=>{$('awardPreview').textContent='Custom amount';}));
+['awardPk','awardXp'].forEach(id=>$(id).addEventListener('input',()=>{$('awardPreview').textContent='Custom amount';awardConfirm=false;$('awardBtn').textContent='Award';}));
 
 /* ---------- daily reminder (web push) ---------- */
 const VAPID_PUBLIC='BDSGYlOgb1h82xWG7RcZQarhwAn_3pfZw5LNit3Zg9OELSXGj6FfwNcibcTg_Ff1wz-KtBVYHzo-JRG4WvgSKeM';
@@ -1063,16 +1106,16 @@ function renderShop(){const t=today();const r=S.days[t]||{};
   $('shopOutfits').innerHTML=OUTFITS.map(o=>{const own=S.owned.includes(o.id),eq=S.equip.includes(o.id);
     return `<div class="item ${own?'owned':''} ${eq?'equipped':''}"><div class="ico">${o.ico}</div><div><b>${o.t}</b>${eq?' <span class="chip unlocked">Wearing</span>':''}<div class="d">${o.d}</div></div><button class="buy" data-o="${o.id}" ${!own&&S.pucks<o.cost?'disabled':''}>${own?(eq?'Take off':'Put on'):o.cost+' 🏒'}</button></div>`;}).join('');
   $('shopOutfits').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const o=OUTFITS.find(x=>x.id===b.dataset.o);
-    if(!S.owned.includes(o.id)){if(S.pucks<o.cost)return;S.pucks-=o.cost;S.owned.push(o.id);S.equip.push(o.id);confetti();toast(`You got the ${o.t}!`);}
+    if(!S.owned.includes(o.id)){if(!spendPucks(o.cost,'Outfit: '+o.t))return;S.owned.push(o.id);S.equip.push(o.id);confetti();toast(`You got the ${o.t}!`);}
     else{const i=S.equip.indexOf(o.id);if(i>=0)S.equip.splice(i,1);else S.equip.push(o.id);}
     save();render();});
   $('shopRink').innerHTML=RINK.map(it=>{const own=S.rink.includes(it.id);
     return `<div class="item ${own?'owned':''}"><div class="ico">${it.ico}</div><div><b>${it.t}</b><div class="d">${it.d}</div></div><button class="buy" data-rk="${it.id}" ${own||S.pucks<it.cost?'disabled':''}>${own?'Built':it.cost+' 🏒'}</button></div>`;}).join('');
-  $('shopRink').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const it=RINK.find(x=>x.id===b.dataset.rk);if(S.rink.includes(it.id)||S.pucks<it.cost)return;S.pucks-=it.cost;S.rink.push(it.id);save();confetti();toast(`${it.t} built! See it on the Me tab`);render();});
+  $('shopRink').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const it=RINK.find(x=>x.id===b.dataset.rk);if(S.rink.includes(it.id)||!spendPucks(it.cost,'Rink: '+it.t))return;S.rink.push(it.id);save();confetti();toast(`${it.t} built! See it on the Me tab`);render();});
   let lastG='';$('shopThemes').innerHTML=THEMES.map(th=>{const own=S.themes.includes(th.id),on=S.theme===th.id;const head=th.g!==lastG?`<div class="theme-group">${th.g}</div>`:'';lastG=th.g;
     return head+`<div class="item ${own?'owned':''} ${on?'equipped':''}"><div class="swatch" style="background:linear-gradient(135deg,${th.a},${th.b});display:grid;place-items:center;font-family:var(--display);font-size:.7rem;color:${th.s};text-shadow:0 1px 2px rgba(0,0,0,.5)">${th.ab}</div><div><b>${th.t}</b>${on?' <span class="chip unlocked">On</span>':''}</div><button class="buy" data-th="${th.id}" ${on||(!own&&S.pucks<th.cost)?'disabled':''}>${own?(on?'✓':'Use'):th.cost+' 🏒'}</button></div>`;}).join('');
   $('shopThemes').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const th=THEMES.find(x=>x.id===b.dataset.th);
-    if(!S.themes.includes(th.id)){if(S.pucks<th.cost)return;S.pucks-=th.cost;S.themes.push(th.id);toast(`${th.t} unlocked`);}
+    if(!S.themes.includes(th.id)){if(!spendPucks(th.cost,'Colours: '+th.t))return;S.themes.push(th.id);toast(`${th.t} unlocked`);}
     S.theme=th.id;save();render();});
   $('shopItems').innerHTML=SHOP.map(it=>{let dis=S.pucks<it.cost,note='';
     if(it.id==='repair'){const rp=repairable();if(!rp){dis=true;note=' (nothing to repair)';}else note=` (brings back ${rp.len} days)`;}
@@ -1083,18 +1126,18 @@ function renderShop(){const t=today();const r=S.days[t]||{};
   $('shopItems').querySelectorAll('.buy').forEach(b=>b.onclick=()=>buy(b.dataset.id));
   const pr=S.rewards.filter(x=>x.type==='pucks');
   $('shopRewards').innerHTML=pr.length?pr.map(x=>`<div class="item"><div class="ico">🎁</div><div><b>${esc(x.text)}</b>${x.claimed?'<div class="d">Bought</div>':''}</div><button class="buy" data-r="${x.id}" ${x.claimed||S.pucks<x.value?'disabled':''}>${x.claimed?'✓':x.value+' 🏒'}</button></div>`).join(''):'<p class="help">Ask your coach to add rewards that cost pucks.</p>';
-  $('shopRewards').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const x=S.rewards.find(y=>y.id===b.dataset.r);if(!x||x.claimed||S.pucks<x.value)return;S.pucks-=x.value;x.claimed=true;save();confetti();toast('Bought! Show your coach');render();});}
+  $('shopRewards').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const x=S.rewards.find(y=>y.id===b.dataset.r);if(!x||x.claimed||!spendPucks(x.value,'Reward: '+x.text))return;x.claimed=true;save();confetti();toast('Bought! Show your coach');render();});}
 function buy(id){const it=SHOP.find(x=>x.id===id);if(!it||S.pucks<it.cost)return;const r=dayRec(today());
   if(id==='freeze'){if(S.freezes>=MAX_FREEZES)return;S.freezes++;}
   if(id==='double'){if(r.double)return;r.double=true;}
   if(id==='skip'){if(r.skip)return;r.skip=true;}
-  if(id==='mystery'){S.pucks-=it.cost;const roll=Math.random();let msg;
-    if(roll<0.45){const n=2+Math.floor(Math.random()*6);S.pucks+=n;msg=`${n} pucks inside!`;}
+  if(id==='mystery'){if(!spendPucks(it.cost,'Mystery puck'))return;const roll=Math.random();let msg;
+    if(roll<0.45){const n=2+Math.floor(Math.random()*6);addPucks(n,'Mystery puck prize');msg=`${n} pucks inside!`;}
     else if(roll<0.85){const xp=[20,30,40,60][Math.floor(Math.random()*4)];r.extras=r.extras||[];r.extras.push({id:'other',t:'Mystery puck',stars:0,note:'',pucks:0,xp});msg=`+${xp} XP inside!`;}
     else{S.freezes=Math.min(MAX_FREEZES,S.freezes+1);msg='A streak freeze! Lucky.';}
     save();confetti();toast(msg);render();return;}
-  if(id==='repair'){const rp=repairable();if(!rp)return;for(const k of rp.days)dayRec(k).frozen=true;S.pucks-=it.cost;save();confetti();toast(`Streak repaired! Back to ${currentStreak()} days`);render();return;}
-  S.pucks-=it.cost;save();toast(`Bought ${it.t}`);render();}
+  if(id==='repair'){const rp=repairable();if(!rp)return;if(!spendPucks(it.cost,'Streak repair'))return;for(const k of rp.days)dayRec(k).frozen=true;save();confetti();toast(`Streak repaired! Back to ${currentStreak()} days`);render();return;}
+  if(!spendPucks(it.cost,'Power-up: '+it.t))return;save();toast(`Bought ${it.t}`);render();}
 function repairable(){const t=today();if(isSafe(t)||isSafe(addDays(t,-1)))return null;
   const days=[addDays(t,-1)];let k=addDays(t,-2);if(!isSafe(k)){days.push(k);k=addDays(k,-1);}
   const len=streakEndingAt(k);return len>0?{days,len}:null;}
@@ -1102,7 +1145,7 @@ $('restBtn').onclick=()=>{const t=today();if(isFull(t))return;if(S.freezes<=0){t
   const r=dayRec(t);r.frozen=true;r.manualFreeze=true;S.freezes--;save();toast('Rest day. Streak is safe');render();};
 $('giveFreeze').onclick=()=>{S.freezes=Math.min(MAX_FREEZES,S.freezes+1);save();render();toast('Freeze added');};
 $('takeFreeze').onclick=()=>{if(S.freezes<=0){toast('She has no freezes');return;}S.freezes--;save();render();toast('Freeze removed');};
-$('givePucks').onclick=()=>{S.pucks+=5;save();render();toast('+5 pucks');};
+$('givePucks').onclick=()=>{addPucks(5,'Parent gave pucks');save();render();toast('+5 pucks');};
 
 /* ---------- progress report ---------- */
 function buildReport(){const t=today(),st=stats(),gs=gameStats();const L=[];
@@ -1126,6 +1169,7 @@ function buildReport(){const t=today(),st=stats(),gs=gameStats();const L=[];
   L.push('');L.push('EXTRAS FROM COACH (last 28 days):');let anyEx=false;
   for(let i=27;i>=0;i--){const k=addDays(t,-i);for(const e of ((S.days[k]||{}).extras||[])){anyEx=true;L.push(`  ${k} ${e.t} ${'★'.repeat(e.stars)}${e.note?' · '+e.note:''} · +${e.pucks} pucks`);}}
   if(!anyEx)L.push('  none');
+  L.push('');L.push('PUCK LEDGER (last 30):');for(const l of (S.ledger||[]).slice(-30))L.push(`  ${new Date(l.t).toISOString().slice(0,16).replace('T',' ')} ${l.d>0?'+':''}${l.d} ${l.r} [${l.dev||''}] bal ${l.b}`);
   L.push('');L.push(`SHOP: outfits ${S.owned.length}/${OUTFITS.length} · rink ${S.rink.length}/${RINK.length} · colours ${S.themes.length}/${THEMES.length} (wearing ${S.theme})`);
   const rw=S.rewards.filter(r=>r.claimed);if(rw.length)L.push('Rewards claimed: '+rw.map(r=>r.text).join('; '));
   return L.join('\n');}
@@ -1135,7 +1179,9 @@ $('copyReport').onclick=()=>{const ta=$('report');if(!ta.value)ta.value=buildRep
 /* ---------- coach actions ---------- */
 $('rwAdd').onclick=()=>{const t=$('rwText').value.trim();if(!t)return;S.rewards.push({id:'r'+Date.now(),text:t,type:$('rwType').value,value:Math.max(1,Number($('rwVal').value)||1),claimed:false});$('rwText').value='';save();render();};
 $('copyBackup').onclick=()=>{const ta=$('backup');navigator.clipboard?.writeText(ta.value).then(()=>toast('Copied')).catch(()=>{ta.select();toast('Select and copy the text');});};
-$('restoreBackup').onclick=()=>{try{const o=JSON.parse($('backup').value);if(!o.drills||!o.days)throw 0;const keepPin=S.pin;S=o;if(keepPin)S.pin=keepPin;load();save();render();toast('Restored');}catch(e){toast('That text is not a valid backup');}};
+$('editBackup').onclick=()=>{const ta=$('backup');ta.readOnly=false;ta.value='';ta.placeholder='Paste the backup text here';ta.focus();$('restoreBackup').hidden=false;$('editBackup').hidden=true;};
+$('restoreBackup').onclick=()=>{try{const o=JSON.parse($('backup').value);if(!o.drills||!o.days)throw 0;const keepPin=S.pin,before=Number(S.pucks)||0,oldLedger=S.ledger||[];S=o;if(keepPin)S.pin=keepPin;load(true);S.ledger=oldLedger.concat(S.ledger||[]).slice(-600);const diff=(Number(S.pucks)||0)-before;if(diff!==0)ledger(diff,'Restore from backup text');save();render();toast('Restored');}catch(e){toast('That text is not a valid backup');}
+  $('backup').readOnly=true;$('restoreBackup').hidden=true;$('editBackup').hidden=false;};
 $('resetBtn').onclick=()=>{$('resetConfirm').hidden=false;};
 $('resetConfirm').onclick=()=>{S=null;try{localStorage.removeItem(KEY);}catch(e){}load();save();$('resetConfirm').hidden=true;render();toast('Fresh start');};
 
