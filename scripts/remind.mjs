@@ -65,7 +65,8 @@ const pick=(arr,seed)=>arr[seed%arr.length];
 const doy=Math.floor(Date.now()/864e5);
 
 async function fetchRink(code){const r=await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/rinks/${encodeURIComponent(code)}?key=${API_KEY}`);
-  if(r.status===404)return null;if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();return JSON.parse(d.fields.data.stringValue);}
+  if(r.status===404)return null;if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();const S=JSON.parse(d.fields.data.stringValue);S.__sent=d.fields.lastRemind?.stringValue||'';return S;}
+async function markSent(code,stamp){try{await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/rinks/${encodeURIComponent(code)}?key=${API_KEY}&updateMask.fieldPaths=lastRemind`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{lastRemind:{stringValue:stamp}}})});}catch(e){console.log(code,'could not record send',e.message);}}
 
 for(const code of codes){
   let S;try{S=await fetchRink(code);}catch(e){console.log(code,'fetch failed',e.message);continue;}
@@ -78,22 +79,27 @@ for(const code of codes){
   const done=(S.days?.[date]?.done||[]).length,total=(S.drills||[]).length,streak=streakBefore(S,date);
   const name=S.name||'Player';
   let body=null;
-  if(nowH===MORNING_HOUR&&!FORCE){
+  let kind='';const inMain=nowH>=hour&&nowH<lateHour,inLate=nowH>=lateHour&&nowH<=Math.min(lateHour+1,23);
+  if(nowH===MORNING_HOUR&&!inMain&&!inLate&&!FORCE){kind='morning';
     // the day after a milestone: streak counts yesterday, so "streak" is the number she hit
     if(MILESTONES.has(streak)&&!S.days?.[date]?.frozen)body=pick(M.morning,doy)(streak);
     else{console.log(code,'morning, no milestone');continue;}
   }else{
-    if(!FORCE&&nowH!==hour&&nowH!==lateHour){console.log(code,`not a reminder hour (now ${nowH}, want ${hour}/${lateHour} in ${tz})`);continue;}
+    if(!FORCE&&!inMain&&!inLate){console.log(code,`not a reminder hour (now ${nowH}, want ${hour}/${lateHour} in ${tz})`);continue;}
+    kind=inLate&&!FORCE?'late':'main';
     if(isFull(S,date)){console.log(code,'drills already done today');continue;}
     if(S.days?.[date]?.frozen){console.log(code,'rest day, no nudge');continue;}
-    const late=nowH===lateHour&&!FORCE;
+    const late=kind==='late';
     if(late){if(streak>0)body=pick(M.late,doy)(streak);else if(done>0)body=pick(M.partial,doy+1)(total-done);else body=pick(M.lateFresh,doy);}
     else if(done>0)body=pick(M.partial,doy)(total-done);
     else if(streak>=14)body=pick(M.big,doy)(streak);
     else if(streak>0)body=pick(M.started,doy)(streak);
     else body=pick(M.fresh,doy);
   }
+  const stamp=`${date}:${kind}`;const sent=(S.__sent||'').split(',');
+  if(!FORCE&&sent.includes(stamp)){console.log(code,'already sent',stamp);continue;}
   const payload=JSON.stringify({title:`${name}'s Rink`,body});
   for(const s of subs){try{await webpush.sendNotification({endpoint:s.endpoint,keys:s.keys},payload,{TTL:3600});console.log(code,'sent to',s.label||'device');}
     catch(e){console.log(code,'send failed',s.label||'device',e.statusCode||e.message);}}
+  if(!FORCE)await markSent(code,sent.filter(x=>x.startsWith(date+':')).concat(stamp).join(','));
 }

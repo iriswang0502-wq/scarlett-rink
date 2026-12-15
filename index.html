@@ -498,9 +498,10 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     </div>
     <div id="coachBody" style="display:flex;flex-direction:column;gap:16px">
     <div class="card" id="pendingCard" hidden>
-      <h2>Game results waiting for your OK</h2>
-      <p class="help">Scarlett entered these herself. Confirm to pay the pucks, or send it back if the numbers are off.</p>
+      <h2>Waiting for your OK</h2>
+      <p class="help">Scarlett entered these herself. Confirm to pay the pucks, or send it back if something is off.</p>
       <div id="pendingList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      <div id="pendingGoals" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
     </div>
     <div class="card">
       <h2>Award an extra</h2>
@@ -772,13 +773,27 @@ function syncReady(){return !!(SYNC.projectId&&SYNC.apiKey&&syncCode);}
 function syncUrl(){return `https://firestore.googleapis.com/v1/projects/${SYNC.projectId}/databases/(default)/documents/rinks/${encodeURIComponent(syncCode)}?key=${SYNC.apiKey}`;}
 function setSyncStatus(st,msg){syncState=st;const el=document.getElementById('syncStatus');if(el)el.textContent=msg||'';}
 let syncedAt=0;  /* the remote version this device last saw */
-function takeRemote(remote,rt){const localDays=S.days,before=Number(S.pucks)||0,localLedger=S.ledger||[];S=remote;S.days=mergeDays(remote.days||{},localDays||{});load(true);
+const BASE_KEY='scarletts-rink-syncbase';
+let syncBase={code:'',at:0,pucks:null,freezes:null};try{const b=JSON.parse(localStorage.getItem(BASE_KEY)||'null');if(b&&b.code===syncCode){syncBase=b;syncedAt=b.at||0;}}catch(e){}
+function markSynced(){syncBase={code:syncCode,at:S.updatedAt||0,pucks:Number(S.pucks)||0,freezes:Number(S.freezes)||0};try{localStorage.setItem(BASE_KEY,JSON.stringify(syncBase));}catch(e){}}
+const uniq=a=>Array.from(new Set(a));
+function mergeById(a,b,better){const out=(a||[]).slice();for(const y of (b||[])){const i=out.findIndex(x=>x.id===y.id);if(i<0)out.push(y);else if(better(y,out[i]))out[i]=y;}return out;}
+function takeRemote(remote,rt){const local=S,localDays=S.days,before=Number(S.pucks)||0,localLedger=S.ledger||[];S=remote;S.days=mergeDays(remote.days||{},localDays||{});load(true);
+  /* replay what this device did since it last synced, instead of throwing it away */
+  const basePk=syncBase.pucks==null?before:syncBase.pucks,dPk=before-basePk;if(dPk)S.pucks=Math.max(0,(Number(S.pucks)||0)+dPk);
+  const lf=Number(local.freezes)||0,baseFz=syncBase.freezes==null?lf:syncBase.freezes,dFz=lf-baseFz;if(dFz)S.freezes=Math.max(0,Math.min(MAX_FREEZES,(Number(S.freezes)||0)+dFz));
+  for(const k of ['owned','rink','themes','badges','chests'])S[k]=uniq([...(S[k]||[]),...(local[k]||[])]);
+  const newOwned=(local.owned||[]).filter(id=>!(remote.owned||[]).includes(id));S.equip=uniq([...(S.equip||[]),...(local.equip||[]).filter(id=>newOwned.includes(id))]);
+  const byEp=a=>(a||[]).map(x=>({...x,id:x.endpoint}));S.push=mergeById(byEp(S.push),byEp(local.push),()=>false).map(({id,...x})=>x);
+  S.goals=mergeById(S.goals,local.goals,(y,x)=>(!!y.done&&!x.done)||((y.count||0)>(x.count||0)));
+  S.games=mergeById(S.games,local.games,(y,x)=>(!!y.paid&&!x.paid)||(!!y.result&&!x.result));
+  if(!S.pin&&local.pin)S.pin=local.pin;if(S.rest===undefined&&local.rest)S.rest=local.rest;if(!S.chestPending&&local.chestPending)S.chestPending=local.chestPending;
   const seen=new Set((S.ledger||[]).map(l=>l.t+'|'+l.dev));for(const l of localLedger){if(!seen.has(l.t+'|'+l.dev))S.ledger.push(l);}S.ledger.sort((a,b)=>a.t-b.t);if(S.ledger.length>600)S.ledger=S.ledger.slice(-600);
   const diff=(Number(S.pucks)||0)-before;if(Math.abs(diff)>=100)ledger(0,`Balance changed by ${diff>0?'+':''}${diff} after sync from another device`);
-  S.updatedAt=rt;saveLocal();syncedAt=rt;render();}
+  S.updatedAt=rt;saveLocal();syncedAt=rt;markSynced();if(dPk||dFz||newOwned.length){S.updatedAt=Date.now();saveLocal();schedulePush();}render();}
 async function fetchRemote(){const r=await fetch(syncUrl());if(r.status===404)return null;if(!r.ok)throw new Error('HTTP '+r.status);const doc=await r.json();return {remote:JSON.parse(doc.fields.data.stringValue),rt:Number(doc.fields.updatedAt?.integerValue||0)};}
 async function writeRemote(){const body={fields:{data:{stringValue:JSON.stringify(S)},updatedAt:{integerValue:String(S.updatedAt||0)}}};
-  const r=await fetch(syncUrl(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);syncedAt=S.updatedAt;}
+  const r=await fetch(syncUrl()+'&updateMask.fieldPaths=data&updateMask.fieldPaths=updatedAt',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);syncedAt=S.updatedAt;markSynced();}
 function okStatus(){lastSync=Date.now();setSyncStatus('ok','Synced '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));}
 function errStatus(){setSyncStatus('err','Offline right now. Changes are saved here and will sync when back online.');}
 async function syncPush(){if(!syncReady())return;try{
@@ -788,12 +803,13 @@ async function syncPush(){if(!syncReady())return;try{
   okStatus();}catch(e){errStatus();}}
 function schedulePush(){if(!syncReady())return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPush,1500);}
 function mergeDays(a,b){const out={...a};for(const k in b){const x=out[k],y=b[k];if(!x){out[k]=y;continue;}
-  const pick=(y.done||[]).length>(x.done||[]).length?y:x;out[k]={...x,...y,...pick,done:Array.from(new Set([...(x.done||[]),...(y.done||[])])),extras:mergeExtras(x.extras,y.extras)};}return out;}
-function mergeExtras(a,b){const out=(a||[]).slice();const key=e=>[e.id,e.t,e.stars,e.pucks,e.xp,e.note].join('|');const have=new Set(out.map(key));for(const e of (b||[])){if(!have.has(key(e))){out.push(e);have.add(key(e));}}return out;}
+  const pick=(y.done||[]).length>(x.done||[]).length?y:x;out[k]={...x,...y,...pick,done:Array.from(new Set([...(x.done||[]),...(y.done||[])])),quests:Array.from(new Set([...(x.quests||[]),...(y.quests||[])])),extras:mergeExtras(x.extras,y.extras)};}return out;}
+function mergeExtras(a,b){const out=(a||[]).slice();const key=e=>[e.id,e.t,e.stars,e.pucks,e.xp,e.note,e.at||''].join('|');const have=new Set(out.map(key));for(const e of (b||[])){if(!have.has(key(e))){out.push(e);have.add(key(e));}}return out;}
 async function syncPull(first){if(!syncReady())return;try{
   const got=await fetchRemote();
   if(!got){await writeRemote();okStatus();return;}
   const localChanged=(S.updatedAt||0)>syncedAt;
+  if(first&&Object.keys(S.days||{}).length>Object.keys(got.remote.days||{}).length){S.days=mergeDays(S.days,got.remote.days||{});S.updatedAt=Date.now();saveLocal();await writeRemote();okStatus();render();return;}
   if(first||got.rt>syncedAt){takeRemote(got.remote,got.rt);if(first){S.updatedAt=Date.now();saveLocal();await writeRemote();}}
   else if(localChanged)await writeRemote();
   okStatus();}catch(e){errStatus();}}
@@ -833,7 +849,7 @@ const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>key(new Date());
 function addDays(k,n){const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d+n);return key(dt);}
 function dayRec(k){return S.days[k]||(S.days[k]={done:[]});}
-function isFull(k){const r=S.days[k];if(!r)return false;const ids=S.drills.map(d=>d.id);if(!ids.length)return false;const missing=ids.filter(id=>!r.done.includes(id)).length;return missing===0||(r.skip&&missing<=1);}
+function isFull(k){const r=S.days[k];if(!r)return false;if((r.full||r.fullBonus)&&k<today())return true;const ids=S.drills.map(d=>d.id);if(!ids.length)return false;const missing=ids.filter(id=>!r.done.includes(id)).length;return missing===0||(r.skip&&missing<=1);}
 function resting(k){const r=S.rest;return !!(r&&r.until&&k>=(r.from||'0')&&k<=r.until);}
 function isSafe(k){return isFull(k)||!!(S.days[k]&&S.days[k].frozen)||resting(k);}
 function isPartial(k){const r=S.days[k];return !!(r&&r.done.length&&!isFull(k));}
@@ -847,6 +863,7 @@ function settle(){
   while(k<t){
     if(!isFull(k)&&!(S.days[k]&&S.days[k].frozen)&&!resting(k)){
       if(S.freezes>0&&streakEndingAt(addDays(k,-1))>0){S.freezes--;dayRec(k).frozen=true;changed=true;}
+      else if(S.freezeAt){S.freezeAt=0;changed=true;}
     }
     k=addDays(k,1);
   }
@@ -977,22 +994,24 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 
 function toggle(id){
   const t=today();const r=dayRec(t);const wasFull=isFull(t);
-  const i=r.done.indexOf(id);
+  const i=r.done.indexOf(id);const lvBefore=levelOf(totalXp());
   if(i>=0)r.done.splice(i,1);else r.done.push(id);
-  const nowFull=isFull(t);const lvBefore=levelOf(totalXp()-(i<0?dayXp(t):0));
+  const nowFull=isFull(t);
   if(i<0){const d=S.drills.find(d=>d.id===id);toast(`+${(d?d.pts:0)*(r.double?2:1)} XP`);sfx('tick');buzz(15);}
-  if(nowFull&&!wasFull){
-    confetti();sfx('horn');buzz([40,60,40,60,120]);if(!r.fullAt)r.fullAt=new Date().getHours();
-    if(!r.fullBonus){r.fullBonus=true;addPucks(2,'Full day '+t);}
-    if(r.frozen&&r.manualFreeze){r.frozen=false;r.manualFreeze=false;S.freezes=Math.min(MAX_FREEZES,S.freezes+1);setTimeout(()=>toast('You did it anyway! Freeze refunded'),1800);}
-    setTimeout(()=>toast('GOAL! Day complete · +2 pucks'),300);
-    if(weekFull()===7&&!(r.weekBonus)){r.weekBonus=true;addPucks(10,'Perfect week');setTimeout(()=>toast('Perfect week! +10 pucks'),2400);}
-    const cs=currentStreak();if(MILESTONES.includes(cs))queueCelebrate(cs);
-    const fd=stats().fullDays;if(fd>0&&fd%5===0&&!S.chests.includes(fd)&&!S.chestPending){S.chestPending=fd;setTimeout(()=>toast('A treasure chest appeared!'),3600);}
-    if(cs>0&&cs%7===0&&(S.freezeAt||0)<cs){S.freezeAt=cs;if(S.freezes<MAX_FREEZES){S.freezes++;setTimeout(()=>toast(`${cs} days in a row! +1 streak freeze`),3000);}else setTimeout(()=>toast(`${cs} days in a row! Freeze bank is full`),3000);}
-  }
+  if(nowFull&&!wasFull)onDayFull(r,t);
+  if(!nowFull&&wasFull){r.full=false;if(S.chestPending&&S.chestPending>stats().fullDays)S.chestPending=0;}
   const lvAfter=levelOf(totalXp());if(lvAfter>lvBefore){setTimeout(()=>{confetti();sfx('level');toast(`Level up! You're a ${TITLES[lvAfter-1]}`);},1200);}
   save();grantQuests();checkBadges();render();
+}
+function onDayFull(r,t){
+  r.full=true;confetti();sfx('horn');buzz([40,60,40,60,120]);if(!r.fullAt)r.fullAt=new Date().getHours();
+  if(!r.fullBonus){r.fullBonus=true;addPucks(2,'Full day '+t);}
+  if(r.frozen&&r.manualFreeze){r.frozen=false;r.manualFreeze=false;S.freezes=Math.min(MAX_FREEZES,S.freezes+1);setTimeout(()=>toast('You did it anyway! Freeze refunded'),1800);}
+  setTimeout(()=>toast('GOAL! Day complete · +2 pucks'),300);
+  if(weekFull()===7&&!(r.weekBonus)){r.weekBonus=true;addPucks(10,'Perfect week');setTimeout(()=>toast('Perfect week! +10 pucks'),2400);}
+  const cs=currentStreak();const m=MILESTONES.filter(x=>x<=cs&&!celebrated().includes(celKey(x,cs))).pop();if(m)queueCelebrate(m,cs);
+  const fd=stats().fullDays;if(fd>0&&fd%5===0&&!S.chests.includes(fd)&&!S.chestPending){S.chestPending=fd;setTimeout(()=>toast('A treasure chest appeared!'),3600);}
+  const earn=Math.floor(cs/7)*7;if(cs>=7&&earn>(S.freezeAt||0)){S.freezeAt=earn;if(S.freezes<MAX_FREEZES){S.freezes++;setTimeout(()=>toast(`${cs} days in a row! +1 streak freeze`),3000);}else setTimeout(()=>toast(`${cs} days in a row! Freeze bank is full`),3000);}
 }
 function checkBadges(){const st=stats();for(const b of BADGES){if(!S.badges.includes(b.id)&&b.test(st)){S.badges.push(b.id);setTimeout(()=>toast('Badge earned: '+b.t),900);}}save();}
 
@@ -1017,8 +1036,8 @@ function renderRest(){const r=S.rest,on=!!(r&&r.until&&r.until>=today());$('rest
   $('restStatus').textContent=on?`Rest mode is on until ${niceDate(r.until)} (started ${niceDate(r.from)}).`:(r&&r.until?`Last rest ended ${niceDate(r.until)}.`:'');}
 function renderCoach(){
   renderAward();renderPending();renderSync();renderRemind();renderRest();gateCoach();
-  const ed=$('drillEditor');ed.innerHTML='';
-  for(const c of CATS){
+  const ed=$('drillEditor');const snap=JSON.stringify(S.drills);const keepEd=ed.dataset.snap===snap&&ed.contains(document.activeElement);ed.dataset.snap=snap;if(!keepEd)ed.innerHTML='';
+  for(const c of CATS){if(keepEd)break;
     const wrap=document.createElement('div');
     wrap.innerHTML=`<h2 style="font-size:.95rem;margin-bottom:6px"><span class="cat-dot" style="background:${c.color};margin-right:6px"></span>${c.name}</h2><div class="form-row head"><span>Drill</span><span>Target</span><span>Unit</span><span>XP</span><span></span></div>`;
     for(const d of S.drills.filter(d=>d.cat===c.id)){
@@ -1098,13 +1117,13 @@ function renderProfile(st){const p=S.profile;
     const prog=tracked?`<span class="num">${pr.cur} / ${pr.tgt} ${TRACK_LABEL[g.track]||''}</span> · `:'';
     const action=g.done?'':g.track==='count'?'<button class="plus" aria-label="Add one">+</button>':'';
     const chk=g.done?'<button class="chk" aria-label="Done">✓</button>':(!tracked||reached)?`<button class="${tracked?'claim':'chk'}" aria-label="Mark done">${tracked?'Claim!':''}</button>`:'<span></span>';
-    return `<div class="goal ${g.done?'done':''}" data-id="${g.id}">${chk}<div><div class="gt">${esc(g.text)}</div>${bar}<div class="gd">${prog}${GOAL_LABEL[g.span]} · ${GOAL_PK[g.span]} pucks${g.done?' · done '+g.doneOn.slice(5):''} ${left}</div></div>${action}<button class="x" aria-label="Remove goal">✕</button></div>`;}).join('')||'<p class="help" style="margin:0">No goals yet. What do you want to nail this week?</p>';
+    return `<div class="goal ${g.done?'done':''}" data-id="${g.id}">${chk}<div><div class="gt">${esc(g.text)}</div>${bar}<div class="gd">${prog}${GOAL_LABEL[g.span]} · ${GOAL_PK[g.span]} pucks${g.done?' · done '+g.doneOn.slice(5)+(g.pending?' · waiting for Coach OK':''):''} ${left}</div></div>${action}<button class="x" aria-label="Remove goal">✕</button></div>`;}).join('')||'<p class="help" style="margin:0">No goals yet. What do you want to nail this week?</p>';
   $('goalList').querySelectorAll('.goal').forEach(el=>{const g=S.goals.find(x=>x.id===el.dataset.id);
-    const fin=()=>{if(g.done)return;g.done=true;g.doneOn=today();addPucks(GOAL_PK[g.span],'Goal: '+g.text);save();confetti();toast(`Goal smashed! +${GOAL_PK[g.span]} pucks`);render();};
+    const fin=()=>{if(g.done)return;g.done=true;g.doneOn=today();if(S.settings.confirmGames){g.pending=true;save();confetti();toast('Goal smashed! Coach will OK the pucks');}else{g.paid=true;addPucks(GOAL_PK[g.span],'Goal: '+g.text);save();confetti();toast(`Goal smashed! +${GOAL_PK[g.span]} pucks`);}render();};
     el.querySelector('.chk')?.addEventListener('click',fin);el.querySelector('.claim')?.addEventListener('click',fin);
     el.querySelector('.plus')?.addEventListener('click',()=>{g.count=(g.count||0)+1;save();if(g.count>=g.target)toast('Target reached! Tap Claim');render();});
     el.querySelector('.x').onclick=()=>{S.goals=S.goals.filter(x=>x!==g);save();render();};});
-  $('pfName').value=S.name;$('pfNum').value=p.num;$('pfPos').value=p.pos;$('pfTeam').value=p.team;$('pfMotto').value=p.motto;$('pfHero').value=p.hero;
+  if(!document.activeElement||!document.activeElement.closest('#view-me')){$('pfName').value=S.name;$('pfNum').value=p.num;$('pfPos').value=p.pos;$('pfTeam').value=p.team;$('pfMotto').value=p.motto;$('pfHero').value=p.hero;}
 }
 $('goalTrack').onchange=()=>{$('goalTargetRow').hidden=$('goalTrack').value==='tick';};
 $('goalAdd').onclick=()=>{const t=$('goalText').value.trim();if(!t)return;const track=$('goalTrack').value;let target=Math.max(1,Number($('goalTarget').value)||0);
@@ -1145,7 +1164,11 @@ function renderGames(){
       addPucks(pk,`Game vs ${g.opp||'?'} ${g.date}`);g.paid=true;save();checkBadges();render();
       if(pk>0){confetti();toast(`${res.goals||0} G, ${res.assists||0} A · +${pk} pucks`);}else toast('Logged. Next game, new targets.');});});
 }
-function renderPending(){const pend=S.games.filter(g=>g.pending);$('pendingCard').hidden=!pend.length;$('confirmGames').checked=!!S.settings.confirmGames;
+function renderPending(){const pend=S.games.filter(g=>g.pending),pg=S.goals.filter(g=>g.pending);$('pendingCard').hidden=!pend.length&&!pg.length;$('confirmGames').checked=!!S.settings.confirmGames;
+  $('pendingGoals').innerHTML=pg.map(g=>`<div class="pending" data-id="${g.id}"><div><b>Goal:</b> ${esc(g.text)}</div><div class="help">${GOAL_LABEL[g.span]} · marked done ${g.doneOn} → ${GOAL_PK[g.span]} pucks</div><div class="actions"><button class="btn" data-act="ok">Confirm, pay ${GOAL_PK[g.span]} pucks</button><button class="btn ghost" data-act="back">Not yet</button></div></div>`).join('');
+  $('pendingGoals').querySelectorAll('.pending').forEach(el=>{const g=S.goals.find(x=>x.id===el.dataset.id);
+    el.querySelector('[data-act=ok]').onclick=()=>{g.pending=false;if(!g.paid){g.paid=true;addPucks(GOAL_PK[g.span],'Goal: '+g.text+' (confirmed)');}save();render();toast(`Paid ${GOAL_PK[g.span]} pucks`);};
+    el.querySelector('[data-act=back]').onclick=()=>{g.pending=false;g.done=false;g.doneOn=null;save();render();toast('Goal reopened');};});
   $('pendingList').innerHTML=pend.map(g=>`<div class="pending" data-id="${g.id}"><div><b>vs ${esc(g.opp||'?')}</b> · ${g.date}</div><div class="help">${g.result.goals||0} goals, ${g.result.assists||0} assists${g.targets.shots!=null?`, ${g.result.shots||0} shots`:''} · targets: ${['goals','assists','shots'].filter(k=>g.targets[k]!=null).map(k=>`${k} ${g.result[k]} of ${g.targets[k]}`).join(', ')||'none'}${g.effort?` · effort ${g.result.effortDone?'✓':'✗'}`:''} → ${g.pucks} pucks</div><div class="actions"><button class="btn" data-act="ok">Confirm, pay ${g.pucks} pucks</button><button class="btn ghost" data-act="back">Send back</button></div></div>`).join('');
   $('pendingList').querySelectorAll('.pending').forEach(el=>{const g=S.games.find(x=>x.id===el.dataset.id);
     el.querySelector('[data-act=ok]').onclick=()=>{if(g.paid){g.pending=false;save();render();return;}g.pending=false;g.paid=true;addPucks(g.pucks,`Game vs ${g.opp||'?'} ${g.date} (confirmed)`);save();checkBadges();render();toast(`Paid ${g.pucks} pucks`);};
@@ -1176,7 +1199,7 @@ $('awardBtn').onclick=()=>{const x=EXTRAS.find(e=>e.id===awardSel);if(!awardStar
   const pk=Math.max(0,Math.min(50,Math.round(Number($('awardPk').value))||0)),xp=Math.max(0,Math.min(500,Math.round(Number($('awardXp').value))||0));
   if(pk>20&&!awardConfirm){awardConfirm=true;$('awardBtn').textContent=`Really award ${pk} pucks? Tap again`;toast(`${pk} pucks is a lot. Tap Award again to confirm.`);return;}
   const note=$('awardNote').value.trim();
-  r.extras.push({id:x.id,t:x.id==='other'&&note?note:x.t,stars:awardStars,note:x.id==='other'?'':note,pucks:pk,xp:xp});
+  r.extras.push({id:x.id,t:x.id==='other'&&note?note:x.t,stars:awardStars,note:x.id==='other'?'':note,pucks:pk,xp:xp,at:Date.now()});
   addPucks(pk,`Extra: ${x.id==='other'&&note?note:x.t} ${'★'.repeat(awardStars)} ${k}`);awardConfirm=false;$('awardBtn').textContent='Award';$('awardNote').value='';awardStars=0;$('awardDate').value=today();save();checkBadges();render();confetti();toast(`Awarded for ${k===today()?'today':k}! +${pk} pucks`);showView(k===today()?'today':'progress');};
 
 ['awardPk','awardXp'].forEach(id=>$(id).addEventListener('input',()=>{$('awardPreview').textContent='Custom amount';awardConfirm=false;$('awardBtn').textContent='Award';}));
@@ -1252,10 +1275,10 @@ function renderShop(){const t=today();const r=S.days[t]||{};
 function buy(id){const it=SHOP.find(x=>x.id===id);if(!it||S.pucks<it.cost)return;const r=dayRec(today());
   if(id==='freeze'){if(S.freezes>=MAX_FREEZES)return;S.freezes++;}
   if(id==='double'){if(r.double)return;r.double=true;}
-  if(id==='skip'){if(r.skip)return;r.skip=true;}
+  if(id==='skip'){if(r.skip)return;const wasFull=isFull(today());r.skip=true;if(!spendPucks(it.cost,'Power-up: '+it.t)){r.skip=false;return;}if(!wasFull&&isFull(today()))onDayFull(r,today());save();grantQuests();checkBadges();toast(`Bought ${it.t}`);render();return;}
   if(id==='mystery'){if(!spendPucks(it.cost,'Mystery puck'))return;const roll=Math.random();let msg;
     if(roll<0.45){const n=2+Math.floor(Math.random()*6);addPucks(n,'Mystery puck prize');msg=`${n} pucks inside!`;}
-    else if(roll<0.85){const xp=[20,30,40,60][Math.floor(Math.random()*4)];r.extras=r.extras||[];r.extras.push({id:'other',t:'Mystery puck',stars:0,note:'',pucks:0,xp});msg=`+${xp} XP inside!`;}
+    else if(roll<0.85){const xp=[20,30,40,60][Math.floor(Math.random()*4)];r.extras=r.extras||[];r.extras.push({id:'other',t:'Mystery puck',stars:0,note:'',pucks:0,xp,at:Date.now()});msg=`+${xp} XP inside!`;}
     else{S.freezes=Math.min(MAX_FREEZES,S.freezes+1);msg='A streak freeze! Lucky.';}
     save();confetti();toast(msg);render();return;}
   if(id==='repair'){const rp=repairable();if(!rp)return;if(!spendPucks(it.cost,'Streak repair'))return;for(const k of rp.days)dayRec(k).frozen=true;save();confetti();toast(`Streak repaired! Back to ${currentStreak()} days`);render();return;}
@@ -1265,7 +1288,7 @@ function repairable(){const t=today();if(isSafe(t)||isSafe(addDays(t,-1)))return
   const len=streakEndingAt(k);return len>0?{days,len}:null;}
 $('restBtn').onclick=()=>{const t=today();if(isFull(t))return;if(S.freezes<=0){toast('No freezes left. Buy one in the Shop.');showView('shop');return;}
   const r=dayRec(t);r.frozen=true;r.manualFreeze=true;S.freezes--;save();toast('Rest day. Streak is safe');render();};
-$('restStart').onclick=()=>{const u=$('restUntil').value;if(!u||u<today()){toast('Pick an end date from today on');return;}let from=$('restFrom').value||today();if(from>today())from=today();if(from>u){toast('Start date must be before the end date');return;}S.rest={from,until:u,note:$('restNote').value.trim().slice(0,80)};save();render();toast(`Rest mode on until ${niceDate(u)}`);};
+$('restStart').onclick=()=>{const u=$('restUntil').value;if(!u||u<today()){toast('Pick an end date from today on');return;}let from=$('restFrom').value||today();if(from>today())from=today();if(from>u){toast('Start date must be before the end date');return;}S.rest={from,until:u,note:$('restNote').value.trim().slice(0,80)};let back=0;for(let k=from;k<today();k=addDays(k,1)){const d=S.days[k];if(d&&d.frozen&&!d.manualFreeze&&!isFull(k)){d.frozen=false;back++;}}if(back){S.freezes=Math.min(MAX_FREEZES,S.freezes+back);setTimeout(()=>toast(`${back} freeze${back>1?'s':''} refunded`),1500);}save();render();toast(`Rest mode on until ${niceDate(u)}`);};
 $('restEnd').onclick=()=>{if(!S.rest)return;S.rest.until=addDays(today(),-1);if(S.rest.until<S.rest.from)S.rest=null;showDrillsAnyway=false;$('restUntil').value='';$('restFrom').value='';save();render();toast('Rest mode ended. Welcome back!');};
 $('giveFreeze').onclick=()=>{S.freezes=Math.min(MAX_FREEZES,S.freezes+1);save();render();toast('Freeze added');};
 $('takeFreeze').onclick=()=>{if(S.freezes<=0){toast('She has no freezes');return;}S.freezes--;save();render();toast('Freeze removed');};
@@ -1307,7 +1330,7 @@ $('editBackup').onclick=()=>{const ta=$('backup');ta.readOnly=false;ta.value='';
 $('restoreBackup').onclick=()=>{try{const o=JSON.parse($('backup').value);if(!o.drills||!o.days)throw 0;const keepPin=S.pin,before=Number(S.pucks)||0,oldLedger=S.ledger||[];S=o;if(keepPin)S.pin=keepPin;load(true);S.ledger=oldLedger.concat(S.ledger||[]).slice(-600);const diff=(Number(S.pucks)||0)-before;if(diff!==0)ledger(diff,'Restore from backup text');save();render();toast('Restored');}catch(e){toast('That text is not a valid backup');}
   $('backup').readOnly=true;$('restoreBackup').hidden=true;$('editBackup').hidden=false;};
 $('resetBtn').onclick=()=>{$('resetConfirm').hidden=false;};
-$('resetConfirm').onclick=()=>{S=null;try{localStorage.removeItem(KEY);}catch(e){}load();save();$('resetConfirm').hidden=true;render();toast('Fresh start');};
+$('resetConfirm').onclick=()=>{syncCode='';clearInterval(pullTimer);clearTimeout(syncTimer);try{localStorage.removeItem(CODE_KEY);localStorage.removeItem(BASE_KEY);}catch(e){}S=null;try{localStorage.removeItem(KEY);}catch(e){}load();save();$('resetConfirm').hidden=true;render();toast('Fresh start');};
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav [role=tab]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -1402,8 +1425,10 @@ const MILESTONES=[3,5,7,10,14,21,30,40,50,60,75,100,150,200,365];
 const CEL_KEY='scarletts-rink-celebrated';
 let pendingCelebrate=0;
 function celebrated(){try{return JSON.parse(localStorage.getItem(CEL_KEY)||'[]');}catch(e){return [];}}
-function queueCelebrate(n){const seen=celebrated();if(seen.includes(n))return;pendingCelebrate=n;if(sess.on)return;setTimeout(()=>showCelebrate(n),1500);}
-function showCelebrate(n){pendingCelebrate=0;const seen=celebrated();if(!seen.includes(n)){seen.push(n);try{localStorage.setItem(CEL_KEY,JSON.stringify(seen));}catch(e){}}
+function celKey(n,cs){return n+'@'+addDays(today(),1-cs);}
+let pendingCelKey='';
+function queueCelebrate(n,cs){const k=celKey(n,cs);if(celebrated().includes(k))return;pendingCelebrate=n;pendingCelKey=k;if(sess.on)return;setTimeout(()=>showCelebrate(n),1500);}
+function showCelebrate(n){pendingCelebrate=0;const seen=celebrated(),k=pendingCelKey||String(n);pendingCelKey='';if(!seen.includes(k)){seen.push(k);try{localStorage.setItem(CEL_KEY,JSON.stringify(seen));}catch(e){}}
   const subs={3:'Three days. The hardest part is behind you.',5:'Five in a row. This is becoming a habit.',7:'A full week. Streak freeze earned.',10:'Double digits. Legit.',14:'Two straight weeks. Most people quit by now.',21:'Three weeks. This is who you are now.',30:'A whole month. Unreal.',50:'Fifty. Half a hundred. Pros notice this.',100:'One hundred days. Franchise player.'};
   $('cNum').textContent=n;$('cTitle').textContent='DAY STREAK!';$('cSub').textContent=subs[n]||`${n} days in a row. Nobody can take that away.`;
   drawMascot('excited',$('cMascot'));$('celebrate').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('in-overlay');
