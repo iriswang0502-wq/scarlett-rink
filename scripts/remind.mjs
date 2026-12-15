@@ -71,6 +71,8 @@ for(const code of codes){
   let S;try{S=await fetchRink(code);}catch(e){console.log(code,'fetch failed',e.message);continue;}
   if(!S){console.log(code,'no record');continue;}
   const subs=S.push||[];if(!subs.length){console.log(code,'no devices opted in');continue;}
+  const {date:todayLocal}=localParts(S.reminder?.tz||'America/Toronto');
+  if(S.rest&&S.rest.until&&todayLocal>=(S.rest.from||'0')&&todayLocal<=S.rest.until){console.log(code,'rest mode until',S.rest.until,'no messages');continue;}
   const tz=S.reminder?.tz||'America/Toronto',hour=S.reminder?.hour??18,lateHour=Math.min(hour+2,22);
   const {date,hour:nowH}=localParts(tz);
   const done=(S.days?.[date]?.done||[]).length,total=(S.drills||[]).length,streak=streakBefore(S,date);

@@ -178,6 +178,7 @@ header h1{color:#fff;background:var(--fg);padding:0 8px}
 .goal-form input#goalText{grid-column:1/-1}
 .goal-form .trk{grid-column:1/-1;display:grid;grid-template-columns:1fr 90px;gap:6px}
 .frozen-banner{background:var(--blue);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700}
+.rest-banner{background:linear-gradient(135deg,#1f9d55,#137a3f);color:#fff;border-radius:16px;padding:14px 16px;font-weight:500}.rest-banner .big{font-family:var(--display);font-size:1.2rem;margin-bottom:4px}.rest-banner .btn.ghost{background:rgba(255,255,255,.18);color:#fff}
 .streak-pill svg{width:20px;height:20px}
 
 main{flex:1;overflow-y:auto;padding-block:16px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -370,6 +371,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     </div>
     <div id="completeBanner" class="complete-banner" hidden><span class="big">GOAL!</span><span>All drills done today. Streak locked in.</span></div>
     <div id="frozenBanner" class="frozen-banner" hidden>Rest day. Your streak is safe. Any drills you do still count.</div>
+    <div id="restBanner" class="rest-banner" hidden><div class="big">Rest mode</div><div id="restText"></div><button class="btn ghost" id="showDrillsBtn" style="margin-top:8px">Show drills anyway</button></div>
     <div class="card questcard">
       <div class="eyebrow">Daily quests</div>
       <div class="quests" id="quests" style="margin-top:8px"></div>
@@ -530,6 +532,13 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
         <button class="btn" id="rwAdd">Add</button>
       </div>
       <div class="rewards" id="rewardEditor"></div>
+    </div>
+    <div class="card" id="restCard">
+      <h2>Injury or long break</h2>
+      <p class="help">For a concussion, an injury or a holiday. Every day until the end date is a rest day: the streak is paused exactly where it is (it neither grows nor breaks), no freezes are used, reminders stay quiet, and the drill list is tucked away. Set the start date back a few days if she has already been off. Ends automatically, or end it early here.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="help" for="restFrom">From</label><input type="date" id="restFrom"><label class="help" for="restUntil">until</label><input type="date" id="restUntil"><input id="restNote" placeholder="Note she will see (optional)" style="flex:1;min-width:160px"></div>
+      <div class="actions" style="margin-top:8px"><button class="btn" id="restStart">Start rest mode</button><button class="btn ghost" id="restEnd" hidden>End rest mode now</button></div>
+      <p class="help" id="restStatus" style="margin:8px 0 0"></p>
     </div>
     <div class="card">
       <h2>Parent override</h2>
@@ -812,7 +821,7 @@ function load(fromRemote){
   if(!S.games)S.games=[];
   if(!S.owned)S.owned=[];if(!S.rink)S.rink=[];if(!S.equip)S.equip=[];if(!S.theme)S.theme='navy';if(!S.themes)S.themes=['navy'];
   if(!S.settings)S.settings={confirmGames:true};
-  if(!S.chests)S.chests=[];if(S.chestPending==null)S.chestPending=0;
+  if(!S.chests)S.chests=[];if(S.chestPending==null)S.chestPending=0;if(S.rest===undefined)S.rest=null;
   S.drills=S.drills.filter(d=>!(d.id==='d10'&&d.name==='BTNL'));
 }
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -825,7 +834,8 @@ const today=()=>key(new Date());
 function addDays(k,n){const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d+n);return key(dt);}
 function dayRec(k){return S.days[k]||(S.days[k]={done:[]});}
 function isFull(k){const r=S.days[k];if(!r)return false;const ids=S.drills.map(d=>d.id);if(!ids.length)return false;const missing=ids.filter(id=>!r.done.includes(id)).length;return missing===0||(r.skip&&missing<=1);}
-function isSafe(k){return isFull(k)||!!(S.days[k]&&S.days[k].frozen);}
+function resting(k){const r=S.rest;return !!(r&&r.until&&k>=(r.from||'0')&&k<=r.until);}
+function isSafe(k){return isFull(k)||!!(S.days[k]&&S.days[k].frozen)||resting(k);}
 function isPartial(k){const r=S.days[k];return !!(r&&r.done.length&&!isFull(k));}
 
 /* Settle past days: a missed day uses a freeze if one is available. Runs once per calendar day. */
@@ -835,18 +845,18 @@ function settle(){
   if(S.settled===t)return;
   let k=addDays(S.settled,0);let changed=false;
   while(k<t){
-    if(!isFull(k)&&!(S.days[k]&&S.days[k].frozen)){
+    if(!isFull(k)&&!(S.days[k]&&S.days[k].frozen)&&!resting(k)){
       if(S.freezes>0&&streakEndingAt(addDays(k,-1))>0){S.freezes--;dayRec(k).frozen=true;changed=true;}
     }
     k=addDays(k,1);
   }
   S.settled=t;if(changed)save();else saveLocal();
 }
-function streakEndingAt(k){let n=0;while(isSafe(k)){n++;k=addDays(k,-1);if(n>5000)break;}return n;}
+function streakEndingAt(k){let n=0,guard=0;while(isSafe(k)&&guard++<5000){if(!(resting(k)&&!isFull(k)))n++;k=addDays(k,-1);}return n;}
 function currentStreak(){const t=today();return isSafe(t)?streakEndingAt(t):streakEndingAt(addDays(t,-1));}
 function bestStreak(){const keys=Object.keys(S.days).sort();let best=0;
   if(!keys.length)return 0;let k=keys[0];const t=today();let run=0;
-  while(k<=t){if(isFull(k)||(S.days[k]&&S.days[k].frozen))run++;else run=0;best=Math.max(best,run);k=addDays(k,1);}
+  while(k<=t){if(resting(k)&&!isFull(k)){}else if(isSafe(k))run++;else run=0;best=Math.max(best,run);k=addDays(k,1);}
   return best;
 }
 function weekStart(){const d=new Date();const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow);return key(d);}
@@ -898,13 +908,14 @@ function drawMascot(mood,target){
 
 /* ---------- render ---------- */
 const $=id=>document.getElementById(id);
+let showDrillsAnyway=false;
 function render(){
   const st=stats();const t=today();
   $('title').textContent=`${S.name}'s Rink`;
   const th=THEMES.find(x=>x.id===S.theme)||THEMES[0];document.documentElement.style.setProperty('--hero-a',th.a);document.documentElement.style.setProperty('--hero-b',th.b);document.documentElement.style.setProperty('--hero-s',th.s);
   for(const id of ['hCrest','pCrest']){const c=$(id);c.hidden=!th.ab;c.textContent=th.ab;}
   $('streakNum').textContent=st.streak;
-  $('streakPill').classList.toggle('cold',!isFull(t)&&st.streak>0||st.streak===0);
+  $('streakPill').classList.toggle('cold',!resting(t)&&(!isFull(t)&&st.streak>0||st.streak===0));
   const lv=st.level,base=LEVELS[lv-1],next=LEVELS[lv]||base+2000;
   $('lvlNum').textContent=lv;$('lvlTitle').textContent=TITLES[lv-1]||'GOAT';
   $('xpFill').style.width=Math.min(100,(st.xp-base)/(next-base)*100)+'%';
@@ -912,7 +923,9 @@ function render(){
   const wf=weekFull();$('weekText').textContent=`${wf} / 7`;$('ringArc').style.strokeDashoffset=163.4*(1-wf/7);
   $('freezeText').textContent=S.freezes;$('puckNum').textContent=S.pucks;$('shopPucks').textContent=S.pucks;$('ledgerBalance').textContent=S.pucks;
   const full=isFull(t);$('completeBanner').hidden=!full;
-  const frozen=!!(S.days[t]&&S.days[t].frozen);$('frozenBanner').hidden=!frozen||full;
+  const frozen=!!(S.days[t]&&S.days[t].frozen);$('frozenBanner').hidden=!frozen||full||resting(t);
+  const rest=resting(t);$('restBanner').hidden=!rest;if(rest){$('restText').textContent=`${S.rest.note||'Heal first, hockey after.'} Streak is safe until ${niceDate(S.rest.until)}. No drills needed.`;}
+  $('practiceCard').hidden=rest;$('quests').closest('.card').hidden=rest;$('groups').hidden=rest&&!showDrillsAnyway;$('showDrillsBtn').textContent=showDrillsAnyway?'Hide drills':'Show drills anyway';$('restBtn').closest('.card').hidden=rest;
   $('restBtn').disabled=frozen||full;$('restBtn').textContent=frozen?'Freeze used today':full?'Not needed today':`Use a freeze (${S.freezes} left)`;
   const info=dayInfo(t),claimed=(S.days[t]||{}).quests||[];
   $('quests').innerHTML=questsFor(t).map(q=>{const p=Math.min(q.goal,q.prog(info)),done=claimed.includes(q.id)||p>=q.goal;
@@ -925,7 +938,8 @@ function render(){
   const doneToday=(S.days[t]||{done:[]}).done.length;
   const hour=new Date().getHours();
   let mood='happy',say;
-  if(frozen&&!full){say='Rest day. Get better soon, or sneak in a drill anyway.';}
+  if(rest&&!full){say=['Rest up. The rink will wait for you.','Healing is training too. Streak is safe.','Doctor says rest. Puck says rest. Rest.'][new Date().getDate()%3];}
+  else if(frozen&&!full){say='Rest day. Get better soon, or sneak in a drill anyway.';}
   else if(full){mood='excited';say=['Hat trick of effort!','Coach would be proud.','Streak secured. Nice.'][doneToday%3];}
   else if(doneToday>0){say=`${S.drills.length-doneToday} to go. Finish strong.`;}
   else if(hour>=18&&st.streak>0){mood='worried';say=`Your ${st.streak}-day streak needs today's drills.`;}
@@ -998,8 +1012,11 @@ function renderProgress(st){
 function unlocked(r,st){return r.type==='streak'?st.best>=r.value:r.type==='level'?st.level>=r.value:false;}
 function condText(r){return r.type==='streak'?r.value+'-day streak':r.type==='level'?'Reach level '+r.value:'Costs '+r.value+' pucks';}
 
+function renderRest(){const r=S.rest,on=!!(r&&r.until&&r.until>=today());$('restEnd').hidden=!on;$('restStart').textContent=on?'Change end date':'Start rest mode';
+  if(!$('restUntil').value)$('restUntil').value=on?r.until:addDays(today(),27);if(!$('restFrom').value)$('restFrom').value=on?r.from:today();if(on&&!$('restNote').value)$('restNote').value=r.note||'';
+  $('restStatus').textContent=on?`Rest mode is on until ${niceDate(r.until)} (started ${niceDate(r.from)}).`:(r&&r.until?`Last rest ended ${niceDate(r.until)}.`:'');}
 function renderCoach(){
-  renderAward();renderPending();renderSync();renderRemind();gateCoach();
+  renderAward();renderPending();renderSync();renderRemind();renderRest();gateCoach();
   const ed=$('drillEditor');ed.innerHTML='';
   for(const c of CATS){
     const wrap=document.createElement('div');
@@ -1248,6 +1265,8 @@ function repairable(){const t=today();if(isSafe(t)||isSafe(addDays(t,-1)))return
   const len=streakEndingAt(k);return len>0?{days,len}:null;}
 $('restBtn').onclick=()=>{const t=today();if(isFull(t))return;if(S.freezes<=0){toast('No freezes left. Buy one in the Shop.');showView('shop');return;}
   const r=dayRec(t);r.frozen=true;r.manualFreeze=true;S.freezes--;save();toast('Rest day. Streak is safe');render();};
+$('restStart').onclick=()=>{const u=$('restUntil').value;if(!u||u<today()){toast('Pick an end date from today on');return;}let from=$('restFrom').value||today();if(from>today())from=today();if(from>u){toast('Start date must be before the end date');return;}S.rest={from,until:u,note:$('restNote').value.trim().slice(0,80)};save();render();toast(`Rest mode on until ${niceDate(u)}`);};
+$('restEnd').onclick=()=>{if(!S.rest)return;S.rest.until=addDays(today(),-1);if(S.rest.until<S.rest.from)S.rest=null;showDrillsAnyway=false;$('restUntil').value='';$('restFrom').value='';save();render();toast('Rest mode ended. Welcome back!');};
 $('giveFreeze').onclick=()=>{S.freezes=Math.min(MAX_FREEZES,S.freezes+1);save();render();toast('Freeze added');};
 $('takeFreeze').onclick=()=>{if(S.freezes<=0){toast('She has no freezes');return;}S.freezes--;save();render();toast('Freeze removed');};
 $('givePucks').onclick=()=>{addPucks(5,'Parent gave pucks');save();render();toast('+5 pucks');};
@@ -1275,7 +1294,7 @@ function buildReport(){const t=today(),st=stats(),gs=gameStats();const L=[];
   for(let i=27;i>=0;i--){const k=addDays(t,-i);for(const e of ((S.days[k]||{}).extras||[])){anyEx=true;L.push(`  ${k} ${e.t} ${'★'.repeat(e.stars)}${e.note?' · '+e.note:''} · +${e.pucks} pucks`);}}
   if(!anyEx)L.push('  none');
   L.push('');L.push('PUCK LEDGER (last 30):');for(const l of (S.ledger||[]).slice(-30))L.push(`  ${new Date(l.t).toISOString().slice(0,16).replace('T',' ')} ${l.d>0?'+':''}${l.d} ${l.r} [${l.dev||''}] bal ${l.b}`);
-  L.push(`CHESTS opened: ${S.chests.length}`);L.push('');L.push(`SHOP: outfits ${S.owned.length}/${OUTFITS.length} · rink ${S.rink.length}/${RINK.length} · colours ${S.themes.length}/${THEMES.length} (wearing ${S.theme})`);
+  if(S.rest&&S.rest.until>=t)L.push(`REST MODE until ${S.rest.until} (${S.rest.note||'no note'})`);L.push(`CHESTS opened: ${S.chests.length}`);L.push('');L.push(`SHOP: outfits ${S.owned.length}/${OUTFITS.length} · rink ${S.rink.length}/${RINK.length} · colours ${S.themes.length}/${THEMES.length} (wearing ${S.theme})`);
   const rw=S.rewards.filter(r=>r.claimed);if(rw.length)L.push('Rewards claimed: '+rw.map(r=>r.text).join('; '));
   return L.join('\n');}
 $('makeReport').onclick=()=>{$('report').value=buildReport();toast('Report ready');};
@@ -1375,6 +1394,7 @@ function finishSession(){clearInterval(sess.timer);sessProgress();const xp=total
 function countUp(el,to,ms){if(!el)return;const t0=performance.now();(function f(){const p=Math.min(1,(performance.now()-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);})();}
 function closeSession(){clearInterval(sess.timer);sess.on=false;$('session').hidden=true;document.body.style.overflow='';document.body.classList.remove('in-overlay');render();if(pendingCelebrate)showCelebrate(pendingCelebrate);else if(S.chestPending)showChest();}
 $('startBtn').onclick=startSession;
+$('showDrillsBtn').onclick=()=>{showDrillsAnyway=!showDrillsAnyway;render();};
 $('sessQuit').onclick=()=>{if(sess.done||confirm('Quit practice? Drills you already finished still count.'))closeSession();};
 
 /* ---------- streak milestone celebrations ---------- */
