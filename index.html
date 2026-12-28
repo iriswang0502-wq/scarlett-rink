@@ -309,6 +309,18 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;p
   .item .buy{width:auto;padding:5px 12px;font-size:1.05rem}
 }
 
+/* pet */
+.petrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--soft)}
+.petrow b{font-family:var(--display);font-size:1.35rem}
+.petrow .rename{font-size:.9rem;color:var(--muted);padding:0 4px}
+.tummy{height:9px;width:140px;max-width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;overflow:hidden;margin-top:4px}
+.tummy i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--c-fit) 0 3px,#9bc496 3px 5px);transition:width .3s}
+.petfeed{display:flex;flex-direction:column;align-items:center;gap:4px}
+.btn.feed{font-size:1.3rem;padding:8px 22px;background:var(--wash-y);color:var(--fg)}
+.card.egg{background:var(--wash-y);text-align:center;display:grid;gap:8px;justify-items:center}.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}.pick{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:1.5px solid var(--soft);border-radius:var(--wob2);background:var(--surface);font-family:var(--display);font-weight:700;font-size:1rem;line-height:1.05}.pick svg{width:100%;max-width:72px;aspect-ratio:1}.pick[aria-pressed="true"]{border-color:var(--line);background:var(--wash-g);box-shadow:2px 2px 0 var(--soft)}.namerow{display:flex;gap:8px;align-items:end;flex-wrap:wrap;justify-content:center}.namerow label{display:grid;gap:2px;font-size:.9rem;color:var(--muted);text-align:left}.namerow input{width:180px}@media (max-width:480px){.picks{grid-template-columns:repeat(3,1fr)}}.card.egg .big{font-family:var(--display);font-weight:700;font-size:1.6rem}
+.card.trip{background:var(--wash-b);display:grid;gap:8px;justify-items:start}.trip-story{font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1.15}.trip-prize{font-size:1.1rem}.trip-prize .ico{display:inline-grid;width:48px;height:48px;vertical-align:middle;margin:0 6px 0 0;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);place-items:center}.trip-prize .ico svg{width:78%;height:78%}
+.care-list{display:grid;gap:8px}.care{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--wob2);padding:8px 12px;font-size:1.05rem}.care .ico{font-size:1.4rem;text-align:center}.care .pk{font-family:var(--display);font-weight:700;color:var(--muted)}.care.on{background:var(--wash-g)}.care.on .pk{color:var(--good)}
+.mascot.sleepy{opacity:.9}
 /* practice session + celebrations */
 .overlay{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
 .overlay[hidden]{display:none}
@@ -387,8 +399,15 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
         <div class="say" id="say">Let's get on the ice.</div>
         <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
         <div class="lvl"><span>Level <b id="lvlNum" class="num">1</b> · <b id="lvlTitle">Mite</b></span><span class="num" id="xpText">0 / 100 XP</span></div>
+        <div class="petrow" id="petRow" hidden>
+          <div class="petmeta"><div><b id="petName">Pucky</b> <button class="rename" id="petRename" aria-label="Rename">✎</button></div><div class="help" id="petStage"></div><div class="tummy"><i id="tummyFill"></i></div><div class="help" id="tummyText"></div></div>
+          <div class="petfeed"><span class="help" id="snackCount"></span><button class="btn feed" id="feedBtn">Feed</button></div>
+        </div>
       </div>
     </div>
+    <div class="card egg" id="eggCard" hidden><div class="big">Pick your rink pet</div><div class="help">It grows up as you practise. Feed it snacks you earn from drills.</div><div class="picks" id="picks"></div><div class="namerow"><label>Name <input id="petNameIn" maxlength="16" placeholder="Give it a name"></label><button class="btn" id="hatchBtn">Start raising</button></div></div>
+    <div class="card trip" id="tripCard" hidden><div class="eyebrow">While you slept</div><div id="tripBody"></div><button class="btn" id="tripOpen">See what it brought</button></div>
+    <div class="card" id="careCard" hidden><h2>Rest care</h2><p class="help" style="margin:4px 0 10px">No drills while you heal. These earn snacks for your puck instead. Tick them honestly.</p><div class="care-list" id="careList"></div></div>
     <div class="row">
       <div class="card ring week">
         <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--surface-2)" stroke-width="8"/><circle id="ringArc" cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset .5s"/></svg>
@@ -427,7 +446,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     <div class="rinkwrap">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>My rink</h2><span class="help" id="rinkCount"></span></div>
       <svg id="rink" viewBox="0 0 400 220" aria-label="My rink" style="margin-top:8px"></svg>
-      <p class="help" id="rinkHint">Your puck skates here wearing whatever you bought. Add upgrades from the Shop to build your dream rink.</p>
+      <p class="help" id="rinkHint">Your pet skates here wearing whatever you bought. Add upgrades from the Shop to build your dream rink.</p>
     </div>
     <div class="pstats">
       <div class="card"><div class="eyebrow">Level</div><div class="big num" id="pLevel">1</div></div>
@@ -488,7 +507,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     </div>
     <div class="shopsec"><h2>Power-ups</h2><div class="shop" id="shopItems"></div></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Blind box collection</h2><span class="help" id="collectCount"></span></div><p class="help" style="margin:4px 0 10px">Everything a blind box can hold. Faded ones are still out there. Dashed circles are the rare ones.</p><div class="collect" id="collect"></div></div>
-    <div class="shopsec"><h2>Dress up your puck</h2><p class="help" style="margin:0">Buy once, wear forever. Tap an owned item to put it on or take it off.</p><div class="shop" id="shopOutfits"></div></div>
+    <div class="shopsec"><h2>Dress up your pet</h2><p class="help" style="margin:0">Buy once, wear forever. Tap an owned item to put it on or take it off.</p><div class="shop" id="shopOutfits"></div></div>
     <div class="shopsec"><h2>Rink upgrades</h2><p class="help" style="margin:0">Build your dream rink on the Me tab. Each one is a big save.</p><div class="shop" id="shopRink"></div></div>
     <div class="shopsec"><h2>Jersey colours</h2><p class="help" style="margin:0">Team colours for your home screen and jersey card, with your team's letters on the crest.</p><div class="shop" id="shopThemes"></div></div>
     <div class="shopsec"><h2>Rewards from Coach</h2><div class="shop" id="shopRewards"></div></div>
@@ -859,6 +878,7 @@ function takeRemote(remote,rt){const local=S,localDays=S.days,before=Number(S.pu
   const basePk=syncBase.pucks==null?before:syncBase.pucks,dPk=before-basePk;if(dPk)S.pucks=Math.max(0,(Number(S.pucks)||0)+dPk);
   const lf=Number(local.freezes)||0,baseFz=syncBase.freezes==null?lf:syncBase.freezes,dFz=lf-baseFz;if(dFz)S.freezes=Math.max(0,Math.min(MAX_FREEZES,(Number(S.freezes)||0)+dFz));
   for(const k of ['owned','rink','themes','badges','chests'])S[k]=uniq([...(S[k]||[]),...(local[k]||[])]);
+  if(local.pet&&(!S.pet||(local.pet.g||0)>(S.pet.g||0)||((local.pet.g||0)===(S.pet.g||0)&&(local.pet.snacks||0)>(S.pet.snacks||0))))S.pet=local.pet;
   const newOwned=(local.owned||[]).filter(id=>!(remote.owned||[]).includes(id));S.equip=uniq([...(S.equip||[]),...(local.equip||[]).filter(id=>newOwned.includes(id))]);
   const byEp=a=>(a||[]).map(x=>({...x,id:x.endpoint}));S.push=mergeById(byEp(S.push),byEp(local.push),()=>false).map(({id,...x})=>x);
   S.goals=mergeById(S.goals,local.goals,(y,x)=>(!!y.done&&!x.done)||((y.count||0)>(x.count||0)));
@@ -879,7 +899,7 @@ async function syncPush(){if(!syncReady())return;try{
   okStatus();}catch(e){errStatus();}}
 function schedulePush(){if(!syncReady())return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPush,1500);}
 function mergeDays(a,b){const out={...a};for(const k in b){const x=out[k],y=b[k];if(!x){out[k]=y;continue;}
-  const pick=(y.done||[]).length>(x.done||[]).length?y:x;out[k]={...x,...y,...pick,done:Array.from(new Set([...(x.done||[]),...(y.done||[])])),quests:Array.from(new Set([...(x.quests||[]),...(y.quests||[])])),extras:mergeExtras(x.extras,y.extras)};}return out;}
+  const pick=(y.done||[]).length>(x.done||[]).length?y:x;out[k]={...x,...y,...pick,done:Array.from(new Set([...(x.done||[]),...(y.done||[])])),quests:Array.from(new Set([...(x.quests||[]),...(y.quests||[])])),care:Array.from(new Set([...(x.care||[]),...(y.care||[])])),extras:mergeExtras(x.extras,y.extras)};}return out;}
 function mergeExtras(a,b){const out=(a||[]).slice();const key=e=>[e.id,e.t,e.stars,e.pucks,e.xp,e.note,e.at||''].join('|');const have=new Set(out.map(key));for(const e of (b||[])){if(!have.has(key(e))){out.push(e);have.add(key(e));}}return out;}
 async function syncPull(first){if(!syncReady())return;try{
   const got=await fetchRemote();
@@ -913,7 +933,7 @@ function load(fromRemote){
   if(!S.games)S.games=[];
   if(!S.owned)S.owned=[];if(!S.rink)S.rink=[];if(!S.equip)S.equip=[];if(!S.theme)S.theme='navy';if(!S.themes)S.themes=['navy'];
   if(!S.settings)S.settings={confirmGames:true};
-  if(!S.chests)S.chests=[];if(S.chestPending==null)S.chestPending=0;if(S.rest===undefined)S.rest=null;
+  if(!S.chests)S.chests=[];if(S.chestPending==null)S.chestPending=0;if(S.pet===undefined)S.pet=null;if(S.pet&&!S.pet.fedOn)S.pet.fedOn={};if(S.rest===undefined)S.rest=null;
   S.drills=S.drills.filter(d=>!(d.id==='d10'&&d.name==='BTNL'));
 }
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -975,11 +995,11 @@ function stats(){
 }
 
 /* ---------- mascot ---------- */
-function drawMascot(mood,target){
-  const m=target||document.getElementById('mascot');
-  const INK='#2b2622';
-  const eyes=mood==='excited'?`<circle cx="38" cy="46" r="4" fill="${INK}"/><circle cx="62" cy="46" r="4" fill="${INK}"/><circle cx="39.5" cy="44.5" r="1.3" fill="#fff"/><circle cx="63.5" cy="44.5" r="1.3" fill="#fff"/>`:mood==='worried'?`<path d="M32 46l10-4M68 46l-10-4" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><circle cx="38" cy="50" r="3" fill="${INK}"/><circle cx="62" cy="50" r="3" fill="${INK}"/>`:`<circle cx="38" cy="48" r="3.5" fill="${INK}"/><circle cx="62" cy="48" r="3.5" fill="${INK}"/><circle cx="39.3" cy="46.8" r="1.2" fill="#fff"/><circle cx="63.3" cy="46.8" r="1.2" fill="#fff"/>`;
-  const mouth=mood==='excited'?`<path d="M36 60q14 14 28 0z" fill="${INK}"/><path d="M42 63q8 5 16 0" fill="#e5867e"/>`:mood==='worried'?`<path d="M40 64q10-6 20 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:`<path d="M38 60q12 10 24 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+function drawMascot(mood,target,opts){opts=opts||{};
+  const m=target||document.getElementById('mascot');const animal=!!(S.pet&&S.pet.species);
+  const INK='#2b2622';const stage=S.pet?petStage():2;if(mood==='happy'&&S.pet&&!target&&fedToday()===0&&new Date().getHours()>=12)mood='sleepy';
+  const eyes=mood==='sleepy'?`<path d="M33 48q5 3 10 0M57 48q5 3 10 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:mood==='excited'?`<circle cx="38" cy="46" r="4" fill="${INK}"/><circle cx="62" cy="46" r="4" fill="${INK}"/><circle cx="39.5" cy="44.5" r="1.3" fill="#fff"/><circle cx="63.5" cy="44.5" r="1.3" fill="#fff"/>`:mood==='worried'?`<path d="M32 46l10-4M68 46l-10-4" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><circle cx="38" cy="50" r="3" fill="${INK}"/><circle cx="62" cy="50" r="3" fill="${INK}"/>`:`<circle cx="38" cy="48" r="3.5" fill="${INK}"/><circle cx="62" cy="48" r="3.5" fill="${INK}"/><circle cx="39.3" cy="46.8" r="1.2" fill="#fff"/><circle cx="63.3" cy="46.8" r="1.2" fill="#fff"/>`;
+  const my=(S.pet&&S.pet.species)?' transform="translate(0 8)"':'';const mouth=(mood==='excited'?`<path d="M36 60q14 14 28 0z" fill="${INK}"/><path d="M42 63q8 5 16 0" fill="#e5867e"/>`:mood==='worried'?`<path d="M40 64q10-6 20 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:`<path d="M38 60q12 10 24 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).replace('<path','<path'+my).replace('<path d="M42 63','<path'+my+' d="M42 63');
   const blush=mood==='worried'?'':'<circle cx="28" cy="56" r="4" fill="#e5867e" opacity=".55"/><circle cx="72" cy="56" r="4" fill="#e5867e" opacity=".55"/>';
   const w=id=>S.equip.includes(id);
   const gear=(w('helmet')?`<path d="M18 36q0-22 32-22t32 22" fill="${THEMES.find(t=>t.id===S.theme)?.a||'#143b7a'}" stroke="#fff" stroke-width="2"/><rect x="16" y="33" width="68" height="5" rx="2" fill="#fff"/>`:'')+
@@ -999,7 +1019,9 @@ function drawMascot(mood,target){
     (w('shades')?`<path d="M28 42l6-8 6 8 6-8 6 8-24 0z" fill="#ff4fa3"/><path d="M26 44l6-3 8 0 4 3 2 0 4-3 8 0 6 3-2 10h-14l-4-6-4 6H28z" fill="#ff4fa3" opacity=".95"/><path d="M30 46l6 5M64 46l-6 5" stroke="#fff" stroke-width="1.5" opacity=".7"/>`:'')+
     (w('halo')?`<ellipse cx="50" cy="16" rx="22" ry="6" fill="none" stroke="#ffc233" stroke-width="4"/><ellipse cx="50" cy="16" rx="22" ry="6" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/>`:'');
   const hatch=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 0v5" stroke="${INK}" stroke-width=".9" opacity=".45"/></pattern></defs>`;
-  m.innerHTML=`${hatch}<ellipse cx="52" cy="76" rx="34" ry="7" fill="${INK}" opacity=".12"/><path d="M14 36v30q0 12 36 12t36-12V36" fill="#efe8da" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 36v30q0 12 36 12t36-12V36" fill="url(#hatch)"/><path d="M14 66q0 12 36 12t36-12" fill="none" stroke="${INK}" stroke-width="2.2"/><ellipse cx="50" cy="36" rx="36" ry="12" fill="#f7f1e6" stroke="${INK}" stroke-width="2.2"/><ellipse cx="50" cy="36" rx="26" ry="7" fill="none" stroke="${INK}" stroke-width="1" opacity=".35" stroke-dasharray="3 3"/>${w('mask')?'':blush+eyes+mouth}${gear}`;
+  const th=THEMES.find(t=>t.id===S.theme)||THEMES[0];const sc=[0.72,0.86,1,1,1][stage];
+  const grow=(stage>=2?`<path d="M22 62q28 12 56 0v8q-28 12-56 0z" fill="${th.a}" opacity=".9"/><path d="M26 66h48" stroke="#fff" stroke-width="1.5" opacity=".7"/>`:'')+(stage>=3?`<g fill="#e1b542" stroke="${INK}" stroke-width=".8"><path d="M10 20l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z"/><path d="M88 12l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z"/><path d="M92 44l1.5 3 3 .7-2.2 2.2.7 3-3-1.5-3 1.5.7-3-2.2-2.2 3-.7z"/></g>`:'')+(stage>=4?`<ellipse cx="50" cy="18" rx="22" ry="6" fill="none" stroke="#e1b542" stroke-width="3" opacity=".9"/>`:'');
+  m.innerHTML=`${hatch}<g transform="translate(50 54) scale(${sc}) translate(-50 -54)">`+(S.pet&&S.pet.species?`<ellipse cx="52" cy="84" rx="30" ry="5" fill="${INK}" opacity=".12"/>${drawAnimal(S.pet.species,stage,INK)}${w('mask')?'':blush+eyes+(S.pet.species==='moose'?'':mouth)}`:`<ellipse cx="52" cy="76" rx="34" ry="7" fill="${INK}" opacity=".12"/><path d="M14 36v30q0 12 36 12t36-12V36" fill="#efe8da" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 36v30q0 12 36 12t36-12V36" fill="url(#hatch)"/><path d="M14 66q0 12 36 12t36-12" fill="none" stroke="${INK}" stroke-width="2.2"/><ellipse cx="50" cy="36" rx="36" ry="12" fill="#f7f1e6" stroke="${INK}" stroke-width="2.2"/><ellipse cx="50" cy="36" rx="26" ry="7" fill="none" stroke="${INK}" stroke-width="1" opacity=".35" stroke-dasharray="3 3"/>${w('mask')?'':blush+eyes+mouth}`)+(animal?`<g transform="translate(0 12)">${grow}</g>`:grow)+(opts.noGear?'':animal?`<g transform="translate(0 -11)">${gear}</g>`:gear)+`</g>`;
 }
 
 /* ---------- render ---------- */
@@ -1042,7 +1064,9 @@ function render(){
   else say=st.streak>0?`Day ${st.streak+1}. Let's go.`:'Fresh ice. Start a streak today.';
   if((S.days[t]||{}).double&&!full)say+=' Double XP is on!';
   const og=S.goals.filter(g=>!g.done);if(!full&&og.length&&doneToday===0&&hour<18)say+=` Goal: ${og[0].text}.`;
-  $('say').textContent=say;drawMascot(mood);
+  if(S.pet&&!full&&!rest&&fedToday()===0&&(S.pet.snacks||0)>0&&doneToday===0)say=`${S.pet.name} is hungry. Feed me, then let's skate.`;
+  if(S.pet&&rest&&!full)say=[`${S.pet.name} says: heal first, hockey after.`,`Rest day. ${S.pet.name} will keep the ice warm.`,`Snacks still count while you rest. Feed me?`][new Date().getDate()%3];
+  $('say').textContent=say;drawMascot(mood);renderPet();
   const left=S.drills.filter(d=>!(S.days[t]||{done:[]}).done.includes(d.id)).length;
   $('startBtn').disabled=!left;$('startBtn').textContent=left===S.drills.length?'START':left?'CONTINUE':'DONE';
   $('practiceTitle').textContent=left?(doneToday?'Keep it rolling':'Practice time'):'Practice complete';
@@ -1074,7 +1098,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function toggle(id){
   const t=today();const r=dayRec(t);const wasFull=isFull(t);
   const i=r.done.indexOf(id);const lvBefore=levelOf(totalXp());
-  if(i>=0)r.done.splice(i,1);else r.done.push(id);
+  if(i>=0){r.done.splice(i,1);earnSnacks(-1);}else{r.done.push(id);earnSnacks(1);}
   const nowFull=isFull(t);
   if(i<0){const d=S.drills.find(d=>d.id===id);toast(`+${(d?d.pts:0)*(r.double?2:1)} XP`);sfx('tick');buzz(15);}
   if(nowFull&&!wasFull)onDayFull(r,t);
@@ -1084,7 +1108,7 @@ function toggle(id){
 }
 function onDayFull(r,t){
   r.full=true;confetti();sfx('horn');buzz([40,60,40,60,120]);if(!r.fullAt)r.fullAt=new Date().getHours();
-  if(!r.fullBonus){r.fullBonus=true;addPucks(2,'Full day '+t);}
+  if(!r.fullBonus){r.fullBonus=true;addPucks(2,'Full day '+t);earnSnacks(2);}
   if(r.frozen&&r.manualFreeze){r.frozen=false;r.manualFreeze=false;S.freezes=Math.min(MAX_FREEZES,S.freezes+1);setTimeout(()=>toast('You did it anyway! Freeze refunded'),1800);}
   setTimeout(()=>toast('GOAL! Day complete · +2 pucks'),300);
   if(weekFull()===7&&!(r.weekBonus)){r.weekBonus=true;addPucks(10,'Perfect week');setTimeout(()=>toast('Perfect week! +10 pucks'),2400);}
@@ -1147,6 +1171,68 @@ function renderCoach(){
 function extraRow(e){return `<div class="extra"><div class="ico">${EXTRAS.find(x=>x.id===e.id)?.ico||'⭐'}</div><div><div>${esc(e.t)} <span class="stars">${'★'.repeat(e.stars)}</span></div>${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div><div class="pk num">+${e.pucks} 🏒 · +${e.xp} XP</div></div>`;}
 
 /* ---------- rink ---------- */
+// ---- the pet: a puck you hatch, feed and raise ----
+const SPECIES=[
+  {id:'cheetah',t:'Baby cheetah',name:'Dash',d:'Fastest skater on the pond.'},
+  {id:'kitten',t:'Kitten',name:'Mittens',d:'Soft hands, sharp claws.'},
+  {id:'puppy',t:'Puppy',name:'Biscuit',d:'Never stops chasing the puck.'},
+  {id:'moose',t:'Moose calf',name:'Maple',d:'Grows real antlers. Very Canadian.'},
+  {id:'bear',t:'Polar bear cub',name:'Snowy',d:'Built for outdoor games.'}
+];
+function drawAnimal(sp,stage,INK,eyes,mouth,blush){
+  const S2=(d,o)=>pk(d,Object.assign({w:2.2},o||{}));
+  const head='M22 52a28 26 0 1 0 56 0a28 26 0 1 0 -56 0';
+  const muzzle=`<ellipse cx="50" cy="62" rx="12" ry="8" fill="#fbfaf6" stroke="${INK}" stroke-width="1.6"/>`;
+  const nose=`<path d="M46 59q4-3 8 0q-2 4-4 4t-4-4z" fill="${INK}"/>`;
+  const smile=mood=>mouth;
+  let body='';
+  if(sp==='cheetah'){body=S2('M30 30q-6-14 4-14q4 4 4 10zM70 30q6-14-4-14q-4 4-4 10z',{f:H.y})+S2(head,{f:H.y})+`<g fill="${INK}" opacity=".8">${[[34,36],[44,32],[58,32],[66,38],[30,48],[70,50],[40,70],[62,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2"/>`).join('')}</g>`+`<path d="M38 52q-2 6 0 12M62 52q2 6 0 12" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`+muzzle+nose;}
+  else if(sp==='kitten'){body=S2('M26 36l-2-18 16 10zM74 36l2-18-16 10z',{f:H.k})+S2(head,{f:H.k})+`<path d="M44 26l4 8M50 24v9M56 26l-4 8" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`+muzzle+`<path d="M46 59q4-3 8 0q-2 4-4 4t-4-4z" fill="#e5867e" stroke="${INK}" stroke-width="1"/>`+`<path d="M12 58l24 2M12 66l24-2M88 58l-24 2M88 66l-24-2" stroke="${INK}" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`;}
+  else if(sp==='puppy'){body=S2(head,{f:H.y})+S2('M24 40q-10 2-10 22q0 10 8 10q6 0 8-10zM76 40q10 2 10 22q0 10-8 10q-6 0-8-10z',{f:H.k})+`<circle cx="62" cy="46" r="9" fill="url(#hk)" stroke="${INK}" stroke-width="1" opacity=".9"/>`+muzzle+nose+`<path d="M50 66q4 6 2 10q-4 0-4-6z" fill="#e5867e" stroke="${INK}" stroke-width="1"/>`;}
+  else if(sp==='moose'){const ant=stage>=2?S2('M28 30q-12-4-14-18M28 30q-6-12-16-14M28 30q-2-14 6-20M72 30q12-4 14-18M72 30q6-12 16-14M72 30q2-14-6-20',{w:2.6}):S2('M30 28q-4-6 0-10M70 28q4-6 0-10',{w:2.6});
+    body=S2('M20 44q-10 4-8 14q6 2 10-4zM80 44q10 4 8 14q-6 2-10-4z',{f:H.k})+S2(head,{f:H.k})+ant+`<ellipse cx="50" cy="66" rx="17" ry="11" fill="#f7f1e6" stroke="${INK}" stroke-width="1.8"/><ellipse cx="44" cy="64" rx="2.5" ry="1.8" fill="${INK}"/><ellipse cx="56" cy="64" rx="2.5" ry="1.8" fill="${INK}"/>`;}
+  else{body=S2('M26 32a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M58 32a8 8 0 1 0 16 0a8 8 0 1 0 -16 0',{f:'#fbfaf6'})+S2(head,{f:'#fbfaf6'})+`<path d="M22 52a28 26 0 1 0 56 0a28 26 0 1 0 -56 0" fill="url(#hk)" opacity=".5"/>`+muzzle+nose;}
+  return body;
+}
+const STAGES=[['Rookie',0],['Junior',12],['Pro',30],['All-Star',60],['Legend',110]];
+const CARE=[{id:'sleep',t:'Slept well',ico:'🛏️'},{id:'water',t:'Drank water all day',ico:'💧'},{id:'quiet',t:'An hour with no screens',ico:'📖'},{id:'walk',t:'Gentle walk outside',ico:'🚶'}];
+const TRIPS=['skated the whole Rideau Canal and back','snuck into the Hockey Hall of Fame and napped in the Cup','watched the Sceptres practise from the rafters','went to Tim Hortons and came back smelling like Timbits','played shinny on a frozen pond under the stars','hitched a ride on a Zamboni for three laps','went to Cole Harbour to see where Nathan MacKinnon learned to skate','slept inside a goalie glove by mistake','rode the GO train to Niagara Falls and got misty','played road hockey with a gang of raccoons','saw the northern lights from a rink in Yellowknife','found a 1972 puck frozen in Lake Ontario','got stuck in a Winnipeg snowbank, dug out by a husky','sat on the bench at a PWHL game and nobody noticed','learned a new celly from a goose'];
+function petStage(){const g=S.pet?S.pet.g||0:0;let i=0;for(let k=0;k<STAGES.length;k++)if(g>=STAGES[k][1])i=k;return i;}
+function fedToday(){return S.pet&&S.pet.fedOn?(S.pet.fedOn[today()]||0):0;}
+function hatchPet(species,name){const sp=SPECIES.find(x=>x.id===species)||SPECIES[0];S.pet={species:sp.id,name:(name||sp.name).slice(0,16),born:today(),g:0,snacks:6,fedOn:{},trip:null,trips:0};save();}
+let pickSp='cheetah';
+function speciesSvg(id,stage){const keep=S.pet;S.pet={species:id,g:STAGES[stage||0][1]};const s=document.createElementNS('http://www.w3.org/2000/svg','svg');drawMascot('excited',s,{noGear:true});S.pet=keep;return `<svg viewBox="0 0 100 100">${s.innerHTML}</svg>`;}
+function renderPicks(){$('picks').innerHTML=SPECIES.map(x=>`<button class="pick" data-sp="${x.id}" aria-pressed="${x.id===pickSp}" title="${x.d}">${speciesSvg(x.id,0)}<span>${x.t}</span></button>`).join('');$('picks').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{pickSp=b.dataset.sp;const sp=SPECIES.find(x=>x.id===pickSp);if(!$('petNameIn').value||SPECIES.some(x=>x.name===$('petNameIn').value))$('petNameIn').value=sp.name;renderPicks();});}
+function petSvg(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 100');drawMascot('excited',s,{noGear:true});return `<svg viewBox="0 0 100 100">${s.innerHTML}</svg>`;}
+function feedPet(){if(!S.pet)return;const t=today();S.pet.fedOn=S.pet.fedOn||{};const f=S.pet.fedOn[t]||0;
+  if(f>=3){toast(`${S.pet.name} is full. Save the rest for tomorrow.`);return;}
+  if(!(S.pet.snacks>0)){toast('No snacks left. Drills earn them.');return;}
+  const before=petStage();S.pet.snacks--;S.pet.fedOn[t]=f+1;S.pet.g=(S.pet.g||0)+1;
+  const after=petStage();save();sfx('tap');buzz(12);
+  const m=$('mascot');m.classList.remove('bounce');void m.offsetWidth;m.classList.add('bounce');
+  $('say').textContent=['Nom nom nom.','Mmm, snack!','Crunchy. More?','Yum. Thanks!'][S.pet.g%4];
+  if(after>before){setTimeout(()=>{confetti();sfx('level');toast(`${S.pet.name} grew into a ${STAGES[after][0]}!`);render();},500);}
+  renderPet();}
+function earnSnacks(n){if(S.pet&&n)S.pet.snacks=Math.max(0,(S.pet.snacks||0)+n);}
+function seededPick(arr,seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;return arr[h%arr.length];}
+function makeTrip(){if(!S.pet)return;const t=today(),y=addDays(t,-1);if(S.pet.trip&&S.pet.trip.date===t)return;
+  if(!((S.pet.fedOn||{})[y]>0))return;
+  const story=seededPick(TRIPS,t+S.pet.name);let h=0;for(const c of t)h=(h*17+c.charCodeAt(0))>>>0;const r=h%100;
+  let prize;if(r<55)prize={kind:'pucks',n:1+(h%3)};else if(r<85)prize={kind:'snacks',n:1+(h%2)};else prize={kind:'item'};
+  S.pet.trip={date:t,story,prize,opened:false};save();}
+function openTrip(){const tr=S.pet&&S.pet.trip;if(!tr||tr.opened)return;tr.opened=true;S.pet.trips=(S.pet.trips||0)+1;let what;
+  if(tr.prize.kind==='pucks'){addPucks(tr.prize.n,'Souvenir from '+S.pet.name);what=`${tr.prize.n} puck${tr.prize.n>1?'s':''}`;}
+  else if(tr.prize.kind==='snacks'){earnSnacks(tr.prize.n);what=`${tr.prize.n} snack${tr.prize.n>1?'s':''}`;}
+  else{const pool=boxPool();if(pool.length){const w=winItem(pool[Math.floor(Math.random()*pool.length)]);what=w.html;}else{addPucks(3,'Souvenir from '+S.pet.name);what='3 pucks';}}
+  save();confetti();sfx('ding');$('tripBody').innerHTML=`<div class="trip-story">Last night ${esc(S.pet.name)} ${tr.story}.</div><div class="trip-prize pop">Brought back: ${what}</div>`;$('tripOpen').hidden=true;setTimeout(render,2500);}
+function renderPet(){const p=S.pet;$('eggCard').hidden=!!p;if(!p&&!$('picks').children.length){renderPicks();$('petNameIn').value=SPECIES[0].name;}$('petRow').hidden=!p;$('tripCard').hidden=true;$('careCard').hidden=true;if(!p)return;
+  const st=petStage(),next=STAGES[st+1];$('petName').textContent=p.name;$('petStage').textContent=STAGES[st][0]+(next?` · ${next[1]-(p.g||0)} snacks to ${next[0]}`:' · fully grown');
+  const f=fedToday();$('tummyFill').style.width=(f/3*100)+'%';$('tummyText').textContent=f>=3?'Full for today':`Tummy ${f}/3`;
+  $('snackCount').textContent=`${p.snacks||0} snack${p.snacks===1?'':'s'}`;$('feedBtn').disabled=!(p.snacks>0)||f>=3;
+  makeTrip();const tr=p.trip;if(tr&&tr.date===today()&&!tr.opened){$('tripCard').hidden=false;$('tripBody').innerHTML=`<div class="trip-story">${esc(p.name)} went somewhere last night and came back with something.</div>`;$('tripOpen').hidden=false;}
+  const t=today();if(resting(t)){$('careCard').hidden=false;const done=(S.days[t]||{}).care||[];
+    $('careList').innerHTML=CARE.map(c=>`<button class="care ${done.includes(c.id)?'on':''}" data-c="${c.id}"><span class="ico">${c.ico}</span><span>${c.t}</span><span class="pk">${done.includes(c.id)?'✓':'+1 snack'}</span></button>`).join('');
+    $('careList').querySelectorAll('.care').forEach(b=>b.onclick=()=>{const r=dayRec(t);r.care=r.care||[];if(r.care.includes(b.dataset.c))return;r.care.push(b.dataset.c);earnSnacks(1);save();sfx('tick');renderPet();});}}
 function renderRink(st){const has=id=>S.rink.includes(id);const th=THEMES.find(x=>x.id===S.theme)||THEMES[0];
   const I=PEN.ink,R=PEN.red,B=PEN.blu,G=PEN.gold;
   let g=`<rect x="0" y="0" width="400" height="220" fill="#f6f1e7"/><g filter="url(#pencil)">`;
@@ -1612,6 +1698,10 @@ const TALK=[
   ()=>S.profile.num?`Number ${S.profile.num}. One day that\'s a banner in the rafters.`:'No jersey number yet? Pick one on the Me tab. Nobody picks 99 though.'
 ];
 const TALK_KEY='scarletts-rink-talk';
+$('feedBtn').onclick=feedPet;$('tripOpen').onclick=openTrip;
+$('petRename').onclick=()=>{const n=prompt('Name your pet',S.pet?S.pet.name:'');if(n&&n.trim()){S.pet.name=n.trim().slice(0,16);save();render();}};
+const EGG_ART=`<g filter="url(#pencil)">${pk('M100 40c34 0 56 40 56 78s-22 58-56 58-56-20-56-58 22-78 56-78z',{f:H.k,w:2.5})+pk('M72 100l10 10 8-12 10 12 10-14 10 12 8-10',{c:PEN.blu,w:2})+pc(80,70,4,{f:H.b,w:1})+pc(120,88,5,{f:H.b,w:1})+pc(96,150,4,{f:H.b,w:1})}<g class="lid">${pk('M46 110q54-20 108 0',{c:PEN.red,w:0})}</g></g>`;
+$('hatchBtn').onclick=()=>{const sp=pickSp,nm=$('petNameIn').value.trim();openBox({title:'A NEW TEAMMATE',sub:'Tap the box!',art:BOX_ART,roll:()=>{hatchPet(sp,nm);return {html:`<div class="ico">${petSvg()}</div>${esc(S.pet.name)}!`,sub:'Yours to raise. Feed it snacks from your drills and watch it grow up.'};}});};
 function puckTalk(){let i=0;try{i=Number(localStorage.getItem(TALK_KEY)||0);}catch(e){}const st=stats();const line=TALK[i%TALK.length](st);try{localStorage.setItem(TALK_KEY,String((i+1)%TALK.length));}catch(e){}
   const m=$('mascot');m.classList.remove('bounce');void m.offsetWidth;m.classList.add('bounce');sfx('tap');buzz(8);$('say').textContent=line;}
 $('mascot').classList.add('talk');$('mascot').setAttribute('role','button');$('mascot').setAttribute('aria-label','Tap the puck');$('mascot').removeAttribute('aria-hidden');$('mascot').onclick=puckTalk;
