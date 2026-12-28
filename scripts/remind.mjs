@@ -1,7 +1,7 @@
 // Sends the daily "do your drills" notification. Runs hourly from GitHub Actions.
 import webpush from 'web-push';
 const PROJECT='scarlett-rink', API_KEY='AIzaSyAoqkneklJjqcARhYzKdESZyoNak0X4nMA';
-const VAPID_PUBLIC='BDSGYlOgb1h82xWG7RcZQarhwAn_3pfZw5LNit3Zg9OELSXGj6FfwNcibcTg_Ff1wz-KtBVYHzo-JRG4WvgSKeM';
+const VAPID_PUBLIC='BE3ibs1DCusos8UdUr0SJY487kxl35gyaqddAApI2Z-SvnlyqqYu_978X5bmireA8mD-I2HjuFf22UkJxG-X9Sw';
 const codes=(process.env.FAMILY_CODES||'').split(/[,\s]+/).filter(Boolean);
 const FORCE=!!process.env.FORCE;
 if(!process.env.VAPID_PRIVATE_KEY){console.log('VAPID_PRIVATE_KEY secret is missing');process.exit(0);}

@@ -1205,7 +1205,7 @@ $('awardBtn').onclick=()=>{const x=EXTRAS.find(e=>e.id===awardSel);if(!awardStar
 ['awardPk','awardXp'].forEach(id=>$(id).addEventListener('input',()=>{$('awardPreview').textContent='Custom amount';awardConfirm=false;$('awardBtn').textContent='Award';}));
 
 /* ---------- daily reminder (web push) ---------- */
-const VAPID_PUBLIC='BDSGYlOgb1h82xWG7RcZQarhwAn_3pfZw5LNit3Zg9OELSXGj6FfwNcibcTg_Ff1wz-KtBVYHzo-JRG4WvgSKeM';
+const VAPID_PUBLIC='BE3ibs1DCusos8UdUr0SJY487kxl35gyaqddAApI2Z-SvnlyqqYu_978X5bmireA8mD-I2HjuFf22UkJxG-X9Sw';
 function b64ToU8(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0));}
 let mySubEndpoint='';try{mySubEndpoint=localStorage.getItem('scarletts-rink-push')||'';}catch(e){}
 function renderRemind(){const sel=$('remindHour');if(!sel.options.length){for(let h=6;h<=21;h++){const o=document.createElement('option');o.value=h;o.textContent=(h%12||12)+(h<12?' am':' pm');sel.appendChild(o);}}
