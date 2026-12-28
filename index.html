@@ -76,7 +76,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .puck-pill svg,.streak-pill svg{width:20px;height:20px}
 
 /* the drawn box: every card is an ink outline on paper with a pencil shadow */
-.card,.quest,.item,.extra,.goal,.game,.reward,.drill,.badge,.pending,.rinkwrap,.sess-say,.profile-hero,.hero,.practice{background:var(--surface);border:2px solid var(--line);border-radius:var(--wob);box-shadow:0 5px 0 var(--soft)}
+.card,.quest,.item,.extra,.goal,.game,.reward,.habit,.badge,.pending,.rinkwrap,.sess-say,.profile-hero,.hero,.practice{background:var(--surface);border:2px solid var(--line);border-radius:var(--wob);box-shadow:0 5px 0 var(--soft)}
 .card{padding:16px}
 .card.week{background:var(--wash-y)}
 .card.freeze{background:var(--wash-b)}
@@ -93,6 +93,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .hero .lvl{color:var(--muted)}.hero .lvl b{color:var(--fg)}
 .mascot{width:112px;height:112px;filter:drop-shadow(0 6px 0 rgba(91,70,54,.12))}
 .petwrap{position:relative;display:grid;place-items:center}
+body.nohk .hk{display:none!important}body:not(.nohk) .nhk{display:none!important}
+.wear{display:inline-flex;gap:2px;font-size:1rem;margin-left:4px}
 .petpic{width:176px;height:176px;object-fit:contain;filter:drop-shadow(0 8px 0 rgba(91,70,54,.10));animation:bob 3.2s ease-in-out infinite}
 .petwrap.haspic .mascot{display:none}
 .art{display:inline-grid;place-items:center;width:100%;height:100%}.art img{width:100%;height:100%;object-fit:contain}.art:not(.nf) .fb{display:none}.art.nf img{display:none}
@@ -127,7 +129,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .icon-btn{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--surface-2);display:grid;place-items:center;color:var(--muted)}
 .icon-btn svg{width:18px;height:18px}
 
-/* drills: a list with a drawn checkbox, like a to-do page */
+/* habits: a list with a drawn checkbox, like a to-do page */
 .group+.group{margin-top:18px}
 .group h2{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:1.15rem;color:var(--cat)}
 .group h2 .tag{font-family:var(--body);font-size:.95rem;color:var(--muted);margin-left:auto}
@@ -270,7 +272,7 @@ nav button{flex:1;min-width:0;padding:6px 0 4px;display:flex;flex-direction:colu
 nav button svg{width:24px;height:24px;stroke-width:2}
 nav button[aria-selected="true"]{color:#e05b86;background:var(--wash-r)}
 
-/* progress: pucks on a calendar page, badges as drawn medals */
+/* progress: coins on a calendar page, badges as drawn medals */
 .heat{display:grid;grid-template-columns:repeat(13,1fr);gap:5px}
 .heat .wk{display:grid;gap:5px}
 .heat i{display:block;aspect-ratio:1;border-radius:50%;background:var(--surface);border:2px solid var(--line)}
@@ -323,7 +325,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;p
 .tummy i{display:block;height:100%;background:linear-gradient(90deg,#5fcf98,#b9ecd0);transition:width .3s}
 .petfeed{display:flex;flex-direction:column;align-items:center;gap:4px}
 .btn.feed{font-size:1.1rem;padding:9px 22px;background:var(--good);box-shadow:0 4px 0 #3fae79}
-.card.egg{background:var(--wash-y);text-align:center;display:grid;gap:8px;justify-items:center}.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}@media (min-width:481px){.picks{grid-template-columns:repeat(5,1fr)}}.pick{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:2px solid var(--line);border-radius:var(--wob2);background:var(--surface);font-family:var(--display);font-weight:600;font-size:.85rem;line-height:1.05}.pick svg{width:100%;max-width:72px;aspect-ratio:1}.pick .art{width:100%;max-width:72px;aspect-ratio:1}.pick[aria-pressed="true"]{border-color:var(--accent);background:var(--wash-r);box-shadow:0 4px 0 #ffc6d4}.namerow{display:flex;gap:8px;align-items:end;flex-wrap:wrap;justify-content:center}.namerow label{display:grid;gap:2px;font-size:.9rem;color:var(--muted);text-align:left}.namerow input{width:180px}@media (max-width:480px){.picks{grid-template-columns:repeat(3,1fr)}}.card.egg .big{font-family:var(--display);font-weight:600;font-size:1.6rem}
+.card.egg{background:var(--wash-y);text-align:center;display:grid;gap:8px;justify-items:center}.eggpup{width:170px;height:170px;object-fit:contain;filter:drop-shadow(0 8px 0 rgba(91,70,54,.10))}.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}@media (min-width:481px){.picks{grid-template-columns:repeat(5,1fr)}}.pick{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:2px solid var(--line);border-radius:var(--wob2);background:var(--surface);font-family:var(--display);font-weight:600;font-size:.85rem;line-height:1.05}.pick svg{width:100%;max-width:72px;aspect-ratio:1}.pick .art{width:100%;max-width:72px;aspect-ratio:1}.pick[aria-pressed="true"]{border-color:var(--accent);background:var(--wash-r);box-shadow:0 4px 0 #ffc6d4}.namerow{display:flex;gap:8px;align-items:end;flex-wrap:wrap;justify-content:center}.namerow label{display:grid;gap:2px;font-size:.9rem;color:var(--muted);text-align:left}.namerow input{width:180px}@media (max-width:480px){.picks{grid-template-columns:repeat(3,1fr)}}.card.egg .big{font-family:var(--display);font-weight:600;font-size:1.6rem}
 .card.trip{background:var(--wash-b);display:grid;gap:8px;justify-items:start}.trip-story{font-family:var(--display);font-weight:600;font-size:1.3rem;line-height:1.15}.trip-prize{font-size:1.1rem}.trip-prize .ico{display:inline-grid;width:48px;height:48px;vertical-align:middle;margin:0 6px 0 0;border-radius:50%;border:2px solid var(--line);background:var(--surface);place-items:center}.trip-prize .ico svg{width:78%;height:78%}
 .care-list{display:grid;gap:8px}.care{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:var(--wob2);padding:8px 12px;font-size:1.05rem}.care .ico{font-size:1.4rem;text-align:center}.care .pk{font-family:var(--display);font-weight:600;color:var(--muted)}.care.on{background:var(--wash-g)}.care.on .pk{color:var(--good)}
 .mascot.sleepy{opacity:.9}
@@ -359,7 +361,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;p
 .mascot.slide{animation:slide .9s ease-in-out}
 @keyframes slide{0%{transform:translateX(0)}30%{transform:translateX(34px) rotate(8deg)}60%{transform:translateX(-10px) rotate(-6deg)}100%{transform:translateX(0)}}
 .mascot.nap .eyes{animation:none;transform:scaleY(.08)}
-.denwrap svg{width:100%;height:auto;display:block;border-radius:18px}
+.denwrap{position:relative}.denwrap svg{width:100%;height:auto;display:block;border-radius:18px}.denpet{position:absolute;left:50%;bottom:4%;width:34%;transform:translateX(-50%);filter:drop-shadow(0 6px 0 rgba(91,70,54,.12))}
 .diaryhead{display:flex;gap:12px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:6px 0 10px}
 .diaryhead span{background:var(--surface-2);border-radius:999px;padding:3px 10px}
 @media (max-width:480px){.picks{grid-template-columns:repeat(3,1fr)}}
@@ -428,7 +430,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
 </defs></svg>
 <header>
   <h1 id="title">Scarlett's Rink</h1>
-  <div class="pills"><div class="puck-pill" id="puckPill" title="Pucks"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="9" ry="4" fill="#555"/><path d="M3 9v6c0 2.2 4 4 9 4s9-1.8 9-4V9c0 2.2-4 4-9 4S3 11.2 3 9z" fill="#222"/></svg><span id="puckNum" class="num">0</span></div>
+  <div class="pills"><div class="puck-pill" id="puckPill" title="Coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffc84a" stroke="#d99a00" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#d99a00" stroke-width="1.5"/></svg><span id="puckNum" class="num">0</span></div>
   <div class="streak-pill" id="streakPill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 1-3s0 3 2 3c1 0 2-1 2-3S9 5 12 2z"/></svg><span id="streakNum" class="num">0</span></div></div>
 </header>
 
@@ -438,24 +440,24 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
       <div class="petwrap"><img class="petpic" id="petPic" alt="" hidden><svg class="mascot" id="mascot" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
       <div class="crest" id="hCrest" hidden></div>
       <div>
-        <div class="say" id="say">Let's get on the ice.</div>
+        <div class="say" id="say">Let's go.</div>
         <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
         <div class="lvl"><span>Level <b id="lvlNum" class="num">1</b> · <b id="lvlTitle">Mite</b></span><span class="num" id="xpText">0 / 100 XP</span></div>
         <div class="petrow" id="petRow" hidden>
-          <div class="petmeta"><div class="pname2"><b id="petName">Pucky</b> <button class="rename" id="petRename" aria-label="Rename">✎</button><span class="health" id="healthBadge">❤️ <span id="healthText">100%</span></span></div><div class="help" id="petStage"></div>
+          <div class="petmeta"><div class="pname2"><b id="petName">Pucky</b><span class="wear" id="petWear"></span> <button class="rename" id="petRename" aria-label="Rename">✎</button><span class="health" id="healthBadge">❤️ <span id="healthText">100%</span></span></div><div class="help" id="petStage"></div>
             <div class="bars">
               <div class="bar"><span>🌱</span><div class="track"><i id="bGrow"></i></div><small id="growText"></small></div>
               <div class="bar"><span>🍽️</span><div class="track"><i id="bTummy"></i></div><small>tummy</small></div>
               <div class="bar"><span>🫧</span><div class="track"><i id="bClean"></i></div><small>clean</small></div>
               <div class="bar"><span>😊</span><div class="track"><i id="bHappy"></i></div><small>happy</small></div>
             </div></div>
-          <div class="carebtns"><span class="help" id="snackCount"></span><div class="foods" id="foodRow"></div><div class="actrow"><button class="play" data-p="wash" id="washBtn">🛁 Wash</button><button class="play" data-p="play">🏒 Play</button><button class="play" data-p="pat">🤍 Pat</button><button class="play" data-p="nap">💤 Nap</button></div><span class="help" id="heartText"></span></div>
+          <div class="carebtns"><span class="help" id="snackCount"></span><div class="foods" id="foodRow"></div><div class="actrow"><button class="play" data-p="wash" id="washBtn">🛁 Wash</button><button class="play" data-p="play">🎾 Play</button><button class="play" data-p="pat">🤍 Pat</button><button class="play" data-p="nap">💤 Nap</button></div><span class="help" id="heartText"></span></div>
         </div>
       </div>
     </div>
-    <div class="card egg" id="eggCard" hidden><div class="big">Pick your rink pet</div><div class="help">It grows up as you practise. Feed it snacks you earn from drills.</div><div class="picks" id="picks"></div><div class="namerow"><label>Name <input id="petNameIn" maxlength="16" placeholder="Give it a name"></label><button class="btn" id="hatchBtn">Start raising</button></div></div>
+    <div class="card egg" id="eggCard" hidden><div class="big">Meet your puppy</div><div class="help">It grows as you keep your habits. Every habit you finish earns a snack.</div><div class="picks" id="picks" hidden></div><img class="eggpup" src="assets/pets/puppy/baby.png" alt=""><div class="namerow"><label>Name <input id="petNameIn" maxlength="16" placeholder="Give it a name"></label><button class="btn" id="hatchBtn">Start raising</button></div></div>
     <div class="card trip" id="tripCard" hidden><div class="eyebrow">While you slept</div><div id="tripBody"></div><button class="btn" id="tripOpen">See what it brought</button></div>
-    <div class="card" id="careCard" hidden><h2>Rest care</h2><p class="help" style="margin:4px 0 10px">No drills while you heal. These earn snacks for your puck instead. Tick them honestly.</p><div class="care-list" id="careList"></div></div>
+    <div class="card" id="careCard" hidden><h2>Rest care</h2><p class="help" style="margin:4px 0 10px">No habits while you heal. These earn snacks for your pet instead. Tick them honestly.</p><div class="care-list" id="careList"></div></div>
     <div class="row">
       <div class="card ring week">
         <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--surface-2)" stroke-width="8"/><circle id="ringArc" cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset .5s"/></svg>
@@ -463,15 +465,15 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
       </div>
       <div class="card stat freeze"><div class="eyebrow">Streak freezes</div><div class="big num" id="freezeText">0</div><div class="help">Earn 1 every 7 days in a row</div></div>
     </div>
-    <div id="completeBanner" class="complete-banner" hidden><span class="big">GOAL!</span><span>All drills done today. Streak locked in.</span></div>
-    <div id="frozenBanner" class="frozen-banner" hidden>Rest day. Your streak is safe. Any drills you do still count.</div>
-    <div id="restBanner" class="rest-banner" hidden><div class="big">Rest mode</div><div id="restText"></div><button class="btn ghost" id="showDrillsBtn" style="margin-top:8px">Show drills anyway</button></div>
+    <div id="completeBanner" class="complete-banner" hidden><span class="big">GOAL!</span><span>All habits done today. Streak locked in.</span></div>
+    <div id="frozenBanner" class="frozen-banner" hidden>Rest day. Your streak is safe. Any habits you do still count.</div>
+    <div id="restBanner" class="rest-banner" hidden><div class="big">Rest mode</div><div id="restText"></div><button class="btn ghost" id="showDrillsBtn" style="margin-top:8px">Show habits anyway</button></div>
     <div class="card questcard">
       <div class="eyebrow">Daily quests</div>
       <div class="quests" id="quests" style="margin-top:8px"></div>
     </div>
     <div class="card practice" id="practiceCard">
-      <div><div class="big" id="practiceTitle">Practice time</div><div class="help" id="practiceHelp">Go through today's drills one at a time.</div></div>
+      <div><div class="big" id="practiceTitle">Practice time</div><div class="help" id="practiceHelp">Go through today's habits one at a time.</div></div>
       <div style="display:flex;gap:8px;align-items:center"><button class="snd" id="sndBtn" aria-label="Sound on or off">🔊</button><button class="btn go" id="startBtn">START</button></div>
     </div>
     <div id="groups"></div>
@@ -491,12 +493,12 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
       <div><div class="pname" id="pName">Scarlett</div><div class="ptag" id="pTag"></div><div class="motto" id="pMotto"></div></div>
       <div class="crest big" id="pCrest" hidden></div>
     </div>
-    <div class="rinkwrap">
+    <div class="rinkwrap hk">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>My rink</h2><span class="help" id="rinkCount"></span></div>
       <svg id="rink" viewBox="0 0 400 220" aria-label="My rink" style="margin-top:8px"></svg>
       <p class="help" id="rinkHint">Your pet skates here wearing whatever you bought. Add upgrades from the Shop to build your dream rink.</p>
     </div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="denTitle">Pet's den</h2><span class="help" id="denCount"></span></div><div class="denwrap"><svg id="den" viewBox="0 0 400 220" role="img" aria-label="Your pet's room"></svg></div><p class="help" style="margin:8px 0 0">Your pet's own room. Buy things for it in the Shop.</p></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="denTitle">Pet's den</h2><span class="help" id="denCount"></span></div><div class="denwrap"><svg id="den" viewBox="0 0 400 220" role="img" aria-label="Your pet's room"></svg><img id="denPet" class="denpet" alt="" hidden></div><p class="help" style="margin:8px 0 0">Your pet's own room. Buy things for it in the Shop.</p></div>
     <div class="card" id="diaryCard" hidden><h2>Diary</h2><div class="diaryhead" id="diaryHead"></div><div class="log" id="diary"></div></div>
     <div class="pstats">
       <div class="card"><div class="eyebrow">Level</div><div class="big num" id="pLevel">1</div></div>
@@ -505,11 +507,11 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     </div>
     <div class="card">
       <h2>My goals</h2>
-      <p class="help">Write what you want to get better at. Tick it when you've done it and earn pucks: 3 for a 7-day goal, 10 for a 30-day goal, 25 for a season goal. The clock starts the day you add it.</p>
+      <p class="help">Write what you want to get better at. Tick it when you've done it and earn coins: 3 for a 7-day goal, 10 for a 30-day goal, 25 for a season goal. The clock starts the day you add it.</p>
       <div class="goal-form" style="margin:10px 0">
-        <input id="goalText" placeholder="Score a goal with my backhand">
+        <input id="goalText" placeholder="Read a chapter book by myself">
         <select id="goalSpan" aria-label="Goal length"><option value="week">7 days</option><option value="month">30 days</option><option value="season">Season</option></select>
-        <select id="goalTrack" aria-label="How to track"><option value="tick">Tick when done</option><option value="count">Count myself</option><option value="shots">Shots in drills (auto)</option><option value="stick">Stickhandling reps (auto)</option><option value="fulldays">Full drill days (auto)</option><option value="ggoals">Goals in games (auto)</option><option value="gassists">Assists in games (auto)</option><option value="xp">XP earned (auto)</option></select>
+        <select id="goalTrack" aria-label="How to track"><option value="tick">Tick when done</option><option value="count">Count myself</option><option value="shots" class="hk">Shots in drills (auto)</option><option value="stick">Stickhandling reps (auto)</option><option value="fulldays">Full habit days (auto)</option><option value="ggoals">Goals in games (auto)</option><option value="gassists">Assists in games (auto)</option><option value="xp">XP earned (auto)</option></select>
         <div class="trk" id="goalTargetRow" hidden><span class="help" style="align-self:center">How many?</span><input id="goalTarget" type="number" min="1" inputmode="numeric" placeholder="e.g. 500"></div>
         <button class="btn" id="goalAdd" style="grid-column:1/-1">Add goal</button>
       </div>
@@ -538,7 +540,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     </div>
     <div class="card questcard">
       <h2>Next game</h2>
-      <p class="help">Set your targets before the game, then fill in what happened. Every goal pays 4 pucks and every assist 3, more than a full day of drills. Hitting your targets adds a bonus.</p>
+      <p class="help">Set your targets before the game, then fill in what happened. Every goal pays 4 coins and every assist 3, more than a full day of habits. Hitting your targets adds a bonus.</p>
       <div class="setup" style="margin-top:10px">
         <div class="pair"><label>Opponent<input id="gOpp" placeholder="Who are you playing?"></label><label>Date<input id="gDate" type="date"></label></div>
         <div class="pair" style="grid-template-columns:1fr 1fr 1fr"><label>Goals<input id="gGoals" type="number" min="0" max="20" inputmode="numeric" placeholder="skip"></label><label>Assists<input id="gAssists" type="number" min="0" max="20" inputmode="numeric" placeholder="skip"></label><label>Shots<input id="gShots" type="number" min="0" max="50" inputmode="numeric" placeholder="skip"></label></div>
@@ -552,23 +554,24 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
 
   <section class="view" id="view-shop" hidden>
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-      <div style="flex:none"><div class="eyebrow">Your pucks</div><div class="big num" style="font-family:var(--display);font-size:1.8rem" id="shopPucks">0</div></div>
-      <div class="help" style="max-width:260px">Pucks are earned slowly: 2 for a full day, 1 or 2 per quest, 10 for a perfect week, plus goals, games and Coach's extras.</div>
+      <div style="flex:none"><div class="eyebrow">Your coins</div><div class="big num" style="font-family:var(--display);font-size:1.8rem" id="shopPucks">0</div></div>
+      <div class="help" style="max-width:260px">Coins are earned slowly: 2 for a full day, 1 or 2 per quest, 10 for a perfect week, plus goals, games and Coach's extras.</div>
     </div>
     <div class="shopsec"><h2>Power-ups</h2><div class="shop" id="shopItems"></div></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Blind box collection</h2><span class="help" id="collectCount"></span></div><p class="help" style="margin:4px 0 10px">Everything a blind box can hold. Faded ones are still out there. Dashed circles are the rare ones.</p><div class="collect" id="collect"></div></div>
-    <div class="shopsec"><h2>Dress up your pet</h2><p class="help" style="margin:0">Buy once, wear forever. Tap an owned item to put it on or take it off.</p><div class="shop" id="shopOutfits"></div></div>
-    <div class="shopsec"><h2>Rink upgrades</h2><p class="help" style="margin:0">Build your dream rink on the Me tab. Each one is a big save.</p><div class="shop" id="shopRink"></div></div>
+    <div class="shopsec nhk"><h2>Pet supplies</h2><p class="help" style="margin:0">Toys and outfits for your puppy. Toys go in the den, outfits show next to its name. Tap an owned outfit to wear it.</p><div class="shop" id="shopSupplies"></div></div>
+    <div class="shopsec hk"><h2>Dress up your pet</h2><p class="help" style="margin:0">Buy once, wear forever. Tap an owned item to put it on or take it off.</p><div class="shop" id="shopOutfits"></div></div>
+    <div class="shopsec hk"><h2>Rink upgrades</h2><p class="help" style="margin:0">Build your dream rink on the Me tab. Each one is a big save.</p><div class="shop" id="shopRink"></div></div>
     <div class="shopsec"><h2>Pet's den</h2><p class="help" style="margin:0">Furniture and toys for your pet's room on the Me tab.</p><div class="shop" id="shopDen"></div></div>
-    <div class="shopsec"><h2>Jersey colours</h2><p class="help" style="margin:0">Team colours for your home screen and jersey card, with your team's letters on the crest.</p><div class="shop" id="shopThemes"></div></div>
-    <div class="shopsec"><h2>Rewards from Coach</h2><div class="shop" id="shopRewards"></div></div>
+    <div class="shopsec"><h2>Colour themes</h2><p class="help" style="margin:0">Team colours for your home screen and jersey card, with your team's letters on the crest.</p><div class="shop" id="shopThemes"></div></div>
+    <div class="shopsec"><h2>Rewards from home</h2><div class="shop" id="shopRewards"></div></div>
   </section>
 
   <section class="view" id="view-progress" hidden>
     <div class="card">
       <div class="eyebrow">Last 13 weeks</div>
       <div class="heat" id="heat" style="margin-top:8px"></div>
-      <div class="legend"><span><i style="background:var(--surface-2)"></i>Missed</span><span><i style="background:color-mix(in srgb,var(--good) 45%,var(--surface-2))"></i>Some drills</span><span><i style="background:var(--good)"></i>All drills</span><span><i style="background:var(--blue)"></i>Freeze used</span></div>
+      <div class="legend"><span><i style="background:var(--surface-2)"></i>Missed</span><span><i style="background:color-mix(in srgb,var(--good) 45%,var(--surface-2))"></i>Some habits</span><span><i style="background:var(--good)"></i>All habits</span><span><i style="background:var(--blue)"></i>Freeze used</span></div>
     </div>
     <div class="row">
       <div class="card stat"><div class="eyebrow">Longest streak</div><div class="big num" id="bestStreak">0</div></div>
@@ -583,7 +586,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
   <section class="view" id="view-coach" hidden>
     <div class="card pin-gate" id="pinSetup" hidden>
       <h2>Parents: create a PIN</h2>
-      <p class="help">The Coach tab is for parents only. Pick a 4 to 6 digit PIN that Scarlett doesn't know. You'll need it every time you open this tab.</p>
+      <p class="help">The Parent tab is for parents only. Pick a 4 to 6 digit PIN that Scarlett doesn't know. You'll need it every time you open this tab.</p>
       <input id="pinNew" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="New PIN" autocomplete="off">
       <input id="pinNew2" type="password" inputmode="numeric" maxlength="6" placeholder="Again" aria-label="Repeat PIN" autocomplete="off">
       <button class="btn" id="pinCreate">Create PIN</button>
@@ -597,36 +600,42 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     <div id="coachBody" style="display:flex;flex-direction:column;gap:16px">
     <div class="card" id="pendingCard" hidden>
       <h2>Waiting for your OK</h2>
-      <p class="help">Scarlett entered these herself. Confirm to pay the pucks, or send it back if something is off.</p>
+      <p class="help">Scarlett entered these herself. Confirm to pay the coins, or send it back if something is off.</p>
       <div id="pendingList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
       <div id="pendingGoals" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
     </div>
     <div class="card">
       <h2>Award an extra</h2>
-      <p class="help">For things you decide on: a BTNL gym session, a video review together, team practice, a game, or something else. Stars are for effort and improvement, and they pay bonus pucks.</p>
+      <p class="help"><span id="awardCopy">For things you decide on. Stars are for effort and improvement, and they pay bonus coins.</span></p>
       <div class="award" style="margin-top:10px">
         <div class="opts" id="awardOpts"></div>
         <div><span class="eyebrow">How did she do?</span><div id="awardStars"><button class="star" data-s="1" aria-label="1 star">★</button><button class="star" data-s="2" aria-label="2 stars">★</button><button class="star" data-s="3" aria-label="3 stars">★</button> <span class="help" id="starHint">Tap to rate</span></div></div>
-        <input id="awardNote" placeholder="Note (optional): great backcheck, 2 assists...">
+        <input id="awardNote" placeholder="Note (optional): what was great about it...">
         <label class="help" style="display:flex;align-items:center;gap:8px">When<input id="awardDate" type="date" style="flex:1"></label>
         <div class="pfields">
-          <label>Pucks (max 50)<input id="awardPk" type="number" min="0" max="50" inputmode="numeric"></label>
+          <label>Coins (max 50)<input id="awardPk" type="number" min="0" max="50" inputmode="numeric"></label>
           <label>XP<input id="awardXp" type="number" min="0" max="9999" inputmode="numeric"></label>
         </div>
         <div class="actions"><button class="btn" id="awardBtn">Award</button><span class="help" id="awardPreview"></span></div>
       </div>
     </div>
     <div class="card">
-      <h2>Drills</h2>
-      <p class="help">A day counts toward the streak when every drill is checked. Keep the list short enough to finish in 20 to 30 minutes.</p>
+      <h2>Set-up</h2>
+      <div class="form-row" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><label>App title <input id="titleIn" maxlength="24"></label><label>Child's name <input id="nameIn" maxlength="16"></label></div>
+      <label class="help" style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" id="hockeyToggle"> Hockey pack (games log, rink, gear and shooting quests)</label>
+      <h2>Habit groups</h2>
+      <p class="help" style="margin:0 0 8px">Habits are sorted into groups. Rename them for anything: Learning, Music, Chores, Hockey.</p>
+      <div id="catEditor" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px"></div>
+      <h2>Habits</h2>
+      <p class="help">A day counts toward the streak when every habit is checked. Keep the list short enough to finish in 20 to 30 minutes.</p>
       <div id="drillEditor" style="display:flex;flex-direction:column;gap:10px"></div>
     </div>
     <div class="card">
       <h2>Rewards</h2>
       <p class="help">Real-world rewards you promise. They unlock automatically at the milestone, then you mark them claimed.</p>
       <div class="reward-form" style="margin:8px 0">
-        <input id="rwText" placeholder="Reward (new stick tape, movie night...)">
-        <select id="rwType"><option value="streak">Streak days</option><option value="level">Level</option><option value="pucks">Costs pucks</option></select>
+        <input id="rwText" placeholder="Reward (movie night, new book...)">
+        <select id="rwType"><option value="streak">Streak days</option><option value="level">Level</option><option value="pucks">Costs coins</option></select>
         <input id="rwVal" type="number" min="1" value="7" aria-label="Milestone value">
         <button class="btn" id="rwAdd">Add</button>
       </div>
@@ -634,7 +643,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     </div>
     <div class="card" id="restCard">
       <h2>Injury or long break</h2>
-      <p class="help">For a concussion, an injury or a holiday. Every day until the end date is a rest day: the streak is paused exactly where it is (it neither grows nor breaks), no freezes are used, reminders stay quiet, and the drill list is tucked away. Set the start date back a few days if she has already been off. Ends automatically, or end it early here.</p>
+      <p class="help">For a concussion, an injury or a holiday. Every day until the end date is a rest day: the streak is paused exactly where it is (it neither grows nor breaks), no freezes are used, reminders stay quiet, and the habit list is tucked away. Set the start date back a few days if she has already been off. Ends automatically, or end it early here.</p>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="help" for="restFrom">From</label><input type="date" id="restFrom"><label class="help" for="restUntil">until</label><input type="date" id="restUntil"><input id="restNote" placeholder="Note she will see (optional)" style="flex:1;min-width:160px"></div>
       <div class="actions" style="margin-top:8px"><button class="btn" id="restStart">Start rest mode</button><button class="btn ghost" id="restEnd" hidden>End rest mode now</button></div>
       <p class="help" id="restStatus" style="margin:8px 0 0"></p>
@@ -642,11 +651,11 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     <div class="card">
       <h2>Parent override</h2>
       <p class="help">For a sick day or a trip. Freezes go in her bank (max 3). She also earns one automatically every 7 days in a row.</p>
-      <div class="actions" style="margin-top:8px"><button class="btn ghost" id="giveFreeze">Give 1 streak freeze</button><button class="btn ghost" id="takeFreeze">Take 1 freeze</button><button class="btn ghost" id="givePucks">Give 5 pucks</button></div>
+      <div class="actions" style="margin-top:8px"><button class="btn ghost" id="giveFreeze">Give 1 streak freeze</button><button class="btn ghost" id="takeFreeze">Take 1 freeze</button><button class="btn ghost" id="givePucks">Give 5 coins</button></div>
     </div>
     <div class="card" id="remindCard">
       <h2>Daily reminder</h2>
-      <p class="help">Like Duolingo: a nudge from the puck at the time you pick on days the drills aren't done, a second one two hours later if a streak is on the line, and a morning high-five the day after a milestone. Works on the iPad once the app is on the home screen and Family sync is on.</p>
+      <p class="help">Like Duolingo: a nudge from your pet at the time you pick on days the habits aren't done, a second one two hours later if a streak is on the line, and a morning high-five the day after a milestone. Works on the iPad once the app is on the home screen and Family sync is on.</p>
       <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="help" for="remindHour">Remind at</label><select id="remindHour"></select><button class="btn" id="remindOn">Turn on for this device</button><button class="btn ghost" id="remindOff" hidden>Turn off here</button></div>
       <p class="help" id="remindStatus" style="margin:8px 0 0"></p>
     </div>
@@ -657,8 +666,8 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
       <p class="help" id="syncStatus" style="margin:8px 0 0"></p>
     </div>
     <div class="card">
-      <h2>Puck ledger</h2>
-      <p class="help">Every puck in or out, with the reason and which device did it. Balance now: <b class="num" id="ledgerBalance"></b></p>
+      <h2>Coin ledger</h2>
+      <p class="help">Every coin in or out, with the reason and which device did it. Balance now: <b class="num" id="ledgerBalance"></b></p>
       <div class="log" id="ledgerList" style="margin-top:8px"></div>
     </div>
     <div class="card">
@@ -675,7 +684,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     </div>
     <div class="card">
       <h2>Game results</h2>
-      <label class="chkrow" style="margin-top:8px"><input type="checkbox" id="confirmGames">Game results need my OK before pucks are paid</label>
+      <label class="chkrow" style="margin-top:8px"><input type="checkbox" id="confirmGames">Game results need my OK before coins are paid</label>
     </div>
     <div class="card">
       <h2>Change parent PIN</h2>
@@ -694,9 +703,9 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
   <button role="tab" data-view="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 11"/></svg>Today</button>
   <button role="tab" data-view="progress" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
   <button role="tab" data-view="me" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</button>
-  <button role="tab" data-view="games" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18v9H3zM3 10l4-5h10l4 5M12 10v9"/></svg>Games</button>
+  <button role="tab" data-view="games" aria-selected="false" id="tabGames"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18v9H3zM3 10l4-5h10l4 5M12 10v9"/></svg>Games</button>
   <button role="tab" data-view="shop" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18l-2 13H5L3 7zM8 7a4 4 0 0 1 8 0"/></svg>Shop</button>
-  <button role="tab" data-view="coach" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/><circle cx="12" cy="12" r="3"/></svg>Coach</button>
+  <button role="tab" data-view="coach" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/><circle cx="12" cy="12" r="3"/></svg>Parent</button>
 </nav>
 <section class="overlay" id="session" hidden aria-modal="true" role="dialog" aria-label="Practice session">
   <div class="sess-top"><button class="x" id="sessQuit" aria-label="Quit practice">✕</button><div class="sess-bar"><i id="sessFill"></i></div><span class="num help" id="sessCount">0/0</span></div>
@@ -731,7 +740,7 @@ const CATS=[
   {id:'fit',name:'Fitness',color:'var(--c-fit)'}
 ];
 const DEFAULT_DRILLS=[
-  {id:'d1',cat:'stick',name:'Figure 8 around two pucks',target:2,unit:'min',pts:20},
+  {id:'d1',cat:'stick',name:'Figure 8 around two coins',target:2,unit:'min',pts:20},
   {id:'d2',cat:'stick',name:'Toe drags',target:50,unit:'reps',pts:20},
   {id:'d3',cat:'stick',name:'Wide stickhandling, head up',target:100,unit:'reps',pts:15},
   {id:'d4',cat:'shoot',name:'Wrist shots',target:25,unit:'shots',pts:20},
@@ -741,6 +750,19 @@ const DEFAULT_DRILLS=[
   {id:'d8',cat:'fit',name:'Skater lunges',target:20,unit:'reps',pts:15},
   {id:'d9',cat:'fit',name:'Squat jumps',target:20,unit:'reps',pts:15}
 ];
+const GENERIC_CATS=[{id:'learn',name:'Learning',color:'#6cb4ff'},{id:'move',name:'Move',color:'#ff7aa2'},{id:'home',name:'Home & me',color:'#5fcf98'}];
+const CAT_PAL=['#6cb4ff','#ff7aa2','#5fcf98','#ffc84a','#b48cff','#ff9f5a'];
+const DEFAULT_HABITS=[
+  {id:'h1',cat:'learn',name:'10 math questions',target:10,unit:'questions',pts:20},
+  {id:'h2',cat:'learn',name:'Read a book',target:15,unit:'min',pts:20},
+  {id:'h3',cat:'learn',name:'Practise an instrument',target:10,unit:'min',pts:15},
+  {id:'h4',cat:'move',name:'Jumping jacks',target:20,unit:'reps',pts:15},
+  {id:'h5',cat:'move',name:'Play outside',target:20,unit:'min',pts:20},
+  {id:'h6',cat:'home',name:'Tidy my room',target:5,unit:'min',pts:15},
+  {id:'h7',cat:'home',name:'Drink water',target:4,unit:'glasses',pts:10},
+  {id:'h8',cat:'home',name:'Brush teeth, morning and night',target:2,unit:'times',pts:10}
+];
+function cats(){return S.cats||CATS;}
 const DEFAULT_REWARDS=[
   {id:'r1',text:'Pick dinner (example)',type:'streak',value:7,claimed:false},
   {id:'r2',text:'New roll of stick tape (example)',type:'level',value:3,claimed:false},
@@ -749,13 +771,14 @@ const DEFAULT_REWARDS=[
 const MAX_FREEZES=3;
 const QUESTS=[
   {id:'xp60',t:'Earn 60 XP today',pk:1,goal:60,prog:d=>d.xp},
-  {id:'shootAll',t:'Finish every shooting drill',pk:1,goal:1,prog:d=>d.catFull.shoot?1:0},
-  {id:'stickAll',t:'Finish every stickhandling drill',pk:1,goal:1,prog:d=>d.catFull.stick?1:0},
-  {id:'fitAll',t:'Finish every fitness drill',pk:1,goal:1,prog:d=>d.catFull.fit?1:0},
-  {id:'five',t:'Complete 5 drills',pk:1,goal:5,prog:d=>d.count},
-  {id:'oneEach',t:'Do one drill from each group',pk:1,goal:3,prog:d=>d.catsTouched},
-  {id:'early',t:'Finish all drills before 7 pm',pk:2,goal:1,prog:d=>d.fullBefore19?1:0},
-  {id:'shots40',t:'Take 40 shots',pk:1,goal:40,prog:d=>d.shots}
+  {id:'shootAll',hk:1,t:'Finish every shooting drill',pk:1,goal:1,prog:d=>d.catFull.shoot?1:0},
+  {id:'stickAll',hk:1,t:'Finish every stickhandling drill',pk:1,goal:1,prog:d=>d.catFull.stick?1:0},
+  {id:'fitAll',hk:1,t:'Finish every fitness drill',pk:1,goal:1,prog:d=>d.catFull.fit?1:0},
+  {id:'firstGroup',t:'Finish one whole group',pk:1,goal:1,prog:d=>Object.values(d.catFull).some(Boolean)?1:0},
+  {id:'five',t:'Complete 5 habits',pk:1,goal:5,prog:d=>d.count},
+  {id:'oneEach',t:'Do one habit from each group',pk:1,goal:3,prog:d=>d.catsTouched},
+  {id:'early',t:'Finish all habits before 7 pm',pk:2,goal:1,prog:d=>d.fullBefore19?1:0},
+  {id:'shots40',hk:1,t:'Take 40 shots',pk:1,goal:40,prog:d=>d.shots}
 ];
 const EXTRAS=[
   {id:'btnl',ico:'🏋️',t:'BTNL gym session',pk:2,xp:40},
@@ -764,6 +787,14 @@ const EXTRAS=[
   {id:'game',ico:'🥅',t:'Game day',pk:3,xp:50},
   {id:'other',ico:'⭐',t:'Something else',pk:2,xp:20}
 ];
+const EXTRAS_GENERIC=[
+  {id:'help',ico:'🤝',t:'Helped at home',pk:2,xp:30},
+  {id:'school',ico:'📚',t:'Great school work',pk:3,xp:40},
+  {id:'kind',ico:'💛',t:'Kind to someone',pk:2,xp:30},
+  {id:'brave',ico:'🦁',t:'Tried something hard',pk:3,xp:40},
+  {id:'other',ico:'⭐',t:'Something else',pk:2,xp:20}
+];
+function extras(){return S.hockey?EXTRAS:EXTRAS_GENERIC;}
 const STAR_BONUS=[0,0,2,5];  /* pucks for 1, 2, 3 stars */
 const STAR_TEXT=['','Showed up and tried','Good effort, got better','Best game yet!'];
 // ---- pencil sketch helpers ----
@@ -777,7 +808,7 @@ const H={r:'url(#hr)',b:'url(#hb)',y:'url(#hy)',g:'url(#hg)',k:'url(#hk)'};
 const ICONS={
   freeze:pk('M16 24h24v24H16z',{f:H.b})+pk('M16 24l10-10h24l-10 10zM40 24l10-10v24L40 48z')+pk('M22 30l8 8M30 30l-8 8M26 29v10',{c:PEN.blu,w:1.2}),
   double:pk('M36 6L18 36h12l-6 22 22-32H34z',{f:H.y}),
-  skip:pk('M10 22q0-2 2-2h40q2 0 2 2v6a4 4 0 0 0 0 8v6q0 2-2 2H12q-2 0-2-2v-6a4 4 0 0 0 0-8z',{f:H.r})+pk('M42 22v22',{w:1.2})+ptxt(26,37,'1 drill',{s:11}),
+  skip:pk('M10 22q0-2 2-2h40q2 0 2 2v6a4 4 0 0 0 0 8v6q0 2-2 2H12q-2 0-2-2v-6a4 4 0 0 0 0-8z',{f:H.r})+pk('M42 22v22',{w:1.2})+ptxt(26,37,'1 habit',{s:11}),
   mystery:pe(32,40,20,7,{f:H.k})+pk('M12 40v-10q0-7 20-7t20 7v10')+pe(32,30,20,7,{f:PEN.paper})+ptxt(32,35,'?',{s:16,c:PEN.red}),
   repair:pc(32,32,16,{f:H.k})+pc(32,32,6,{f:PEN.paper})+pk('M46 26l10 4-2 12-10-4',{f:H.r}),
   visor:pk('M10 28q22-8 44 0v8q-22 12-44 0z',{f:H.k})+pk('M16 31q16-5 32 0',{c:'#fff',w:1.2}),
@@ -818,7 +849,7 @@ const ICONS={
 const ART='assets/';
 function art(path,fb){return `<span class="art"><img src="${ART}${path}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nf')"><span class="fb">${fb}</span></span>`;}
 const ART_OK={};
-function petArtFiles(mood){const p=S.pet;if(!p||!p.species)return [];const st=petStage();const base=`pets/${p.species}/`;const list=[];
+function petArtFiles(mood){const p=S.pet;if(!p||!p.species)return S.hockey?[]:['pets/puppy/baby.png'];const st=petStage();const base=`pets/${p.species}/`;const list=[];
   if(mood==='eating')list.push('eating');
   if(st<=1){list.push(mood==='sleepy'?'baby_sleepy':'baby');}
   if(st>=4)list.push('legend');
@@ -893,16 +924,38 @@ const RINK=[
 ];
 const SHOP=[
   {id:'freeze',ico:'🧊',t:'Streak freeze',d:'Protects one missed day. Hold up to 3. You also earn one free every 7 days in a row.',cost:40},
-  {id:'double',ico:'⚡',t:'Double XP today',d:'Every drill you finish today is worth 2x XP.',cost:25},
-  {id:'skip',ico:'🎟️',t:'Skip one drill',d:'Today counts as full with one drill left undone.',cost:25},
-  {id:'mystery',ico:'🎁',t:'Mystery puck',d:'Could be pucks back, bonus XP, or a freeze. Feeling lucky?',cost:10},
-  {id:'blind',ico:'📦',t:'Blind box',d:'A sealed box with one surprise outfit or rink upgrade you don\'t have yet. 1 in 10 is a rare one.',cost:70},
+  {id:'double',ico:'⚡',t:'Double XP today',d:'Every habit you finish today is worth 2x XP.',cost:25},
+  {id:'skip',ico:'🎟️',t:'Skip one habit',d:'Today counts as full with one habit left undone.',cost:25},
+  {id:'mystery',ico:'🎁',t:'Mystery box',d:'Could be coins back, bonus XP, or a freeze. Feeling lucky?',cost:10},
+  {id:'blind',ico:'📦',t:'Blind box',d:'A sealed box with one surprise toy, outfit or den thing you don\'t have yet. 1 in 10 is a rare one.',cost:70},
+  {id:'snacks',ico:'🍪',t:'Snack pack',d:'5 snacks for your pet, right now.',cost:15},
   {id:'repair',ico:'🔧',t:'Streak repair',d:'Lost your streak in the last 2 days? Buy it back.',cost:40}
+];
+const SUPPLIES=[
+  {id:'ball',ico:'🎾',t:'Tennis ball',d:'Throw it. Again. Again.',cost:30,kind:'toy'},
+  {id:'rope',ico:'🪢',t:'Rope toy',d:'For serious tug-of-war.',cost:35,kind:'toy'},
+  {id:'duck',ico:'🦆',t:'Squeaky duck',d:'Squeak squeak squeak.',cost:40,kind:'toy'},
+  {id:'frisbee',ico:'🥏',t:'Frisbee',d:'Big jumps in the park.',cost:45,kind:'toy'},
+  {id:'bubbles',ico:'🫧',t:'Bubbles',d:'Pop! Pop! Pop!',cost:25,kind:'toy'},
+  {id:'teddy',ico:'🧸',t:'Teddy',d:'A friend for nap time.',cost:60,kind:'toy'},
+  {id:'bow',ico:'🎀',t:'Pink bow',d:'Fancy.',cost:50,kind:'wear'},
+  {id:'collar',ico:'🏷️',t:'Collar with tag',d:'Name on it and everything.',cost:55,kind:'wear'},
+  {id:'scarfy',ico:'🧣',t:'Cosy scarf',d:'For snowy walks.',cost:60,kind:'wear'},
+  {id:'shades',ico:'🕶️',t:'Sunglasses',d:'Too cool.',cost:65,kind:'wear'},
+  {id:'sunhat',ico:'👒',t:'Sun hat',d:'Beach day ready.',cost:70,kind:'wear'},
+  {id:'boots',ico:'👢',t:'Rain boots',d:'Four of them.',cost:70,kind:'wear'},
+  {id:'raincoat',ico:'🧥',t:'Raincoat',d:'Yellow, of course.',cost:80,kind:'wear'},
+  {id:'backpack',ico:'🎒',t:'Tiny backpack',d:'Carries one snack.',cost:75,kind:'wear'},
+  {id:'tutu',ico:'🩰',t:'Tutu',d:'Twirl!',cost:85,kind:'wear'},
+  {id:'partyhat',ico:'🥳',t:'Party hat',d:'Every day is a party.',cost:90,kind:'wear'},
+  {id:'crown',ico:'👑',t:'Crown',d:'Royalty. Blind box only.',cost:0,kind:'wear',rare:true},
+  {id:'wings',ico:'🪽',t:'Angel wings',d:'Blind box only.',cost:0,kind:'wear',rare:true},
+  {id:'cape',ico:'🦸',t:'Hero cape',d:'Blind box only.',cost:0,kind:'wear',rare:true}
 ];
 const LEVELS=[0,100,250,450,700,1000,1400,1900,2500,3200,4000,5000,6500,8000,10000];
 const TITLES=['Mite','Rookie','Prospect','Grinder','Playmaker','Sniper','Power Forward','Captain','All-Star','MVP','Franchise Player','Legend','Hall of Famer','Icon','GOAT'];
 const BADGES=[
-  {id:'first',t:'First drill',ico:'1',test:s=>s.totalDone>=1},
+  {id:'first',t:'First habit',ico:'1',test:s=>s.totalDone>=1},
   {id:'day1',t:'First full day',ico:'✓',test:s=>s.fullDays>=1},
   {id:'s3',t:'3-day streak',ico:'3',test:s=>s.best>=3},
   {id:'s7',t:'7-day streak',ico:'7',test:s=>s.best>=7},
@@ -941,7 +994,7 @@ function takeRemote(remote,rt){const local=S,localDays=S.days,before=Number(S.pu
   /* replay what this device did since it last synced, instead of throwing it away */
   const basePk=syncBase.pucks==null?before:syncBase.pucks,dPk=before-basePk;if(dPk)S.pucks=Math.max(0,(Number(S.pucks)||0)+dPk);
   const lf=Number(local.freezes)||0,baseFz=syncBase.freezes==null?lf:syncBase.freezes,dFz=lf-baseFz;if(dFz)S.freezes=Math.max(0,Math.min(MAX_FREEZES,(Number(S.freezes)||0)+dFz));
-  for(const k of ['owned','rink','themes','badges','chests','den'])S[k]=uniq([...(S[k]||[]),...(local[k]||[])]);
+  for(const k of ['owned','rink','themes','badges','chests','den','supplies'])S[k]=uniq([...(S[k]||[]),...(local[k]||[])]);
   if(local.pet&&(!S.pet||(local.pet.g||0)>(S.pet.g||0)||((local.pet.g||0)===(S.pet.g||0)&&(local.pet.snacks||0)>(S.pet.snacks||0))))S.pet=local.pet;
   const newOwned=(local.owned||[]).filter(id=>!(remote.owned||[]).includes(id));S.equip=uniq([...(S.equip||[]),...(local.equip||[]).filter(id=>newOwned.includes(id))]);
   const byEp=a=>(a||[]).map(x=>({...x,id:x.endpoint}));S.push=mergeById(byEp(S.push),byEp(local.push),()=>false).map(({id,...x})=>x);
@@ -990,14 +1043,15 @@ function spendPucks(n,reason){n=Math.round(Number(n)||0);if(n<=0)return true;if(
 let S;
 function load(fromRemote){
   if(!fromRemote){try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);}}catch(e){}}
-  if(!S||!S.drills){S={name:'Scarlett',drills:structuredClone(DEFAULT_DRILLS),rewards:structuredClone(DEFAULT_REWARDS),days:{},freezes:0,settled:null,badges:[]};}
+  if(!S||!S.drills){S={name:'Scarlett',hockey:false,cats:structuredClone(GENERIC_CATS),drills:structuredClone(DEFAULT_HABITS),rewards:structuredClone(DEFAULT_REWARDS),days:{},freezes:0,settled:null,badges:[]};}
+  if(S.hockey===undefined)S.hockey=S.drills.some(d=>['stick','shoot','fit'].includes(d.cat));if(!S.cats)S.cats=structuredClone(S.hockey?CATS:GENERIC_CATS);if(!S.title)S.title=S.hockey?`${S.name}'s Rink`:`${S.name}'s Puppy`;
   if(S.pucks==null||!isFinite(Number(S.pucks)))S.pucks=0;S.pucks=Math.max(0,Math.round(Number(S.pucks)));if(S.freezeAt==null)S.freezeAt=0;if(!S.ledger)S.ledger=[];
   if(!S.profile)S.profile={num:'',pos:'Forward',team:'',motto:'',hero:''};
   if(!S.goals)S.goals=[];S.goals.forEach(g=>{if(!g.track)g.track='tick';if(!g.created)g.created=today();});
   if(!S.games)S.games=[];
   if(!S.owned)S.owned=[];if(!S.rink)S.rink=[];if(!S.equip)S.equip=[];if(!S.theme)S.theme='navy';if(!S.themes)S.themes=['navy'];
   if(!S.settings)S.settings={confirmGames:true};
-  if(!S.chests)S.chests=[];if(S.chestPending==null)S.chestPending=0;if(S.pet===undefined)S.pet=null;if(!S.den)S.den=[];if(S.pet&&!S.pet.fedOn)S.pet.fedOn={};if(S.rest===undefined)S.rest=null;
+  if(!S.chests)S.chests=[];if(S.chestPending==null)S.chestPending=0;if(S.pet===undefined)S.pet=null;if(!S.den)S.den=[];if(!S.supplies)S.supplies=[];if(!S.wear)S.wear=[];if(S.pet&&!S.pet.fedOn)S.pet.fedOn={};if(S.rest===undefined)S.rest=null;
   S.drills=S.drills.filter(d=>!(d.id==='d10'&&d.name==='BTNL'));
 }
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -1043,17 +1097,17 @@ function weekFull(){const ws=weekStart();let n=0;for(let i=0;i<7;i++){if(isFull(
 function dayXp(k){const r=S.days[k];if(!r)return 0;let x=0;for(const id of r.done){const d=S.drills.find(d=>d.id===id);x+=d?d.pts:15;}if(r.double)x*=2;for(const e of (r.extras||[]))x+=e.xp;return x;}
 function totalXp(){let x=0;for(const k in S.days)x+=dayXp(k);return x;}
 function dayInfo(k){const r=S.days[k]||{done:[]};const catFull={},seen={};let shots=0;
-  for(const c of CATS){const ds=S.drills.filter(d=>d.cat===c.id);catFull[c.id]=ds.length>0&&ds.every(d=>r.done.includes(d.id));}
+  for(const c of cats()){const ds=S.drills.filter(d=>d.cat===c.id);catFull[c.id]=ds.length>0&&ds.every(d=>r.done.includes(d.id));}
   for(const id of r.done){const d=S.drills.find(d=>d.id===id);if(!d)continue;seen[d.cat]=1;if(d.cat==='shoot'&&d.unit!=='min')shots+=d.target;}
   return {xp:dayXp(k),count:r.done.length,catFull,catsTouched:Object.keys(seen).length,shots,fullBefore19:!!r.fullAt&&r.fullAt<19};}
-function questsFor(k){let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const pool=QUESTS.slice();const out=[];
+function questsFor(k){let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const pool=QUESTS.filter(q=>S.hockey||!q.hk);const out=[];
   while(out.length<3&&pool.length){h=(h*1103515245+12345)>>>0;out.push(pool.splice(h%pool.length,1)[0]);}return out;}
 function grantQuests(){const t=today();const r=dayRec(t);r.quests=r.quests||[];const info=dayInfo(t);
-  for(const q of questsFor(t)){if(!r.quests.includes(q.id)&&q.prog(info)>=q.goal){r.quests.push(q.id);addPucks(q.pk,'Quest: '+q.t);setTimeout(()=>toast(`Quest done! +${q.pk} pucks`),600);}}save();}
+  for(const q of questsFor(t)){if(!r.quests.includes(q.id)&&q.prog(info)>=q.goal){r.quests.push(q.id);addPucks(q.pk,'Quest: '+q.t);setTimeout(()=>toast(`Quest done! +${q.pk} coins`),600);}}save();}
 function levelOf(xp){let l=1;for(let i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i])l=i+1;}return l;}
 function stats(){
-  const cat={stick:0,shoot:0,fit:0},catDays={stick:0,shoot:0,fit:0};let totalDone=0,fullDays=0,extras=0,threeStar=0;
-  for(const k in S.days){const seen={};for(const id of S.days[k].done){const d=S.drills.find(d=>d.id===id);if(!d)continue;totalDone++;if(d.unit!=='min')cat[d.cat]+=d.target;if(!seen[d.cat]){seen[d.cat]=1;catDays[d.cat]++;}}if(isFull(k))fullDays++;for(const e of (S.days[k].extras||[])){extras++;if(e.stars===3)threeStar++;}}
+  const cat={},catDays={};for(const c of cats()){cat[c.id]=0;catDays[c.id]=0;}let totalDone=0,fullDays=0,extras=0,threeStar=0;
+  for(const k in S.days){const seen={};for(const id of S.days[k].done){const d=S.drills.find(d=>d.id===id);if(!d)continue;totalDone++;if(d.unit!=='min')cat[d.cat]=(cat[d.cat]||0)+d.target;if(!seen[d.cat]){seen[d.cat]=1;catDays[d.cat]++;}}if(isFull(k))fullDays++;for(const e of (S.days[k].extras||[])){extras++;if(e.stars===3)threeStar++;}}
   const xp=totalXp();
   return {cat,catDays,totalDone,fullDays,xp,extras,threeStar,level:levelOf(xp),best:bestStreak(),streak:currentStreak()};
 }
@@ -1093,7 +1147,7 @@ const $=id=>document.getElementById(id);
 let showDrillsAnyway=false;
 function render(){
   const st=stats();const t=today();
-  $('title').textContent=`${S.name}'s Rink`;
+  $('title').textContent=S.title||`${S.name}'s Rink`;document.title=S.title||document.title;document.body.classList.toggle('nohk',!S.hockey);$('tabGames').hidden=!S.hockey;
   const th=THEMES.find(x=>x.id===S.theme)||THEMES[0];document.documentElement.style.setProperty('--hero-a',th.a);document.documentElement.style.setProperty('--hero-b',th.b);document.documentElement.style.setProperty('--hero-s',th.s);
   for(const id of ['hCrest','pCrest']){const c=$(id);c.hidden=!th.ab;c.textContent=th.ab;}
   $('streakNum').textContent=st.streak;
@@ -1106,26 +1160,26 @@ function render(){
   $('freezeText').textContent=S.freezes;$('puckNum').textContent=S.pucks;$('shopPucks').textContent=S.pucks;$('ledgerBalance').textContent=S.pucks;
   const full=isFull(t);$('completeBanner').hidden=!full;
   const frozen=!!(S.days[t]&&S.days[t].frozen);$('frozenBanner').hidden=!frozen||full||resting(t);
-  const rest=resting(t);$('restBanner').hidden=!rest;if(rest){$('restText').textContent=`${S.rest.note||'Heal first, hockey after.'} Streak is safe until ${niceDate(S.rest.until)}. No drills needed.`;}
-  $('practiceCard').hidden=rest;$('quests').closest('.card').hidden=rest;$('groups').hidden=rest&&!showDrillsAnyway;$('showDrillsBtn').textContent=showDrillsAnyway?'Hide drills':'Show drills anyway';$('restBtn').closest('.card').hidden=rest;
+  const rest=resting(t);$('restBanner').hidden=!rest;if(rest){$('restText').textContent=`${S.rest.note||'Heal first, hockey after.'} Streak is safe until ${niceDate(S.rest.until)}. No habits needed.`;}
+  $('practiceCard').hidden=rest;$('quests').closest('.card').hidden=rest;$('groups').hidden=rest&&!showDrillsAnyway;$('showDrillsBtn').textContent=showDrillsAnyway?'Hide habits':'Show habits anyway';$('restBtn').closest('.card').hidden=rest;
   $('restBtn').disabled=frozen||full;$('restBtn').textContent=frozen?'Freeze used today':full?'Not needed today':`Use a freeze (${S.freezes} left)`;
   const info=dayInfo(t),claimed=(S.days[t]||{}).quests||[];
   $('quests').innerHTML=questsFor(t).map(q=>{const p=Math.min(q.goal,q.prog(info)),done=claimed.includes(q.id)||p>=q.goal;
-    return `<div class="quest ${done?'done':''}"><div><div>${q.t}</div><div class="qbar"><i style="width:${p/q.goal*100}%"></i></div></div><div class="pk num">${done?'✓ ':''}+${q.pk} 🏒</div></div>`;}).join('');
+    return `<div class="quest ${done?'done':''}"><div><div>${q.t}</div><div class="qbar"><i style="width:${p/q.goal*100}%"></i></div></div><div class="pk num">${done?'✓ ':''}+${q.pk}  🪙</div></div>`;}).join('');
   renderShop();
   const ex=(S.days[t]||{}).extras||[];
   $('extrasToday').innerHTML=ex.length?ex.map(e=>extraRow(e)).join(''):'<p class="help" style="margin:0">Nothing yet today. BTNL, video reviews, practices and games show up here when Coach awards them.</p>';
   const all=[];for(const k of Object.keys(S.days).sort().reverse()){for(const e of (S.days[k].extras||[]))all.push({k,e});}
-  $('extrasLog').innerHTML=all.length?all.slice(0,40).map(({k,e})=>`<div class="l"><span class="d">${k.slice(5)}</span><span>${EXTRAS.find(x=>x.id===e.id)?.ico||''} ${esc(e.t)}${e.note?` · <span class="help">${esc(e.note)}</span>`:''}</span><span class="stars">${'★'.repeat(e.stars)}</span></div>`).join(''):'<p class="help" style="margin:0">No extras awarded yet.</p>';
+  $('extrasLog').innerHTML=all.length?all.slice(0,40).map(({k,e})=>`<div class="l"><span class="d">${k.slice(5)}</span><span>${[...EXTRAS,...EXTRAS_GENERIC].find(x=>x.id===e.id)?.ico||''} ${esc(e.t)}${e.note?` · <span class="help">${esc(e.note)}</span>`:''}</span><span class="stars">${'★'.repeat(e.stars)}</span></div>`).join(''):'<p class="help" style="margin:0">No extras awarded yet.</p>';
   const doneToday=(S.days[t]||{done:[]}).done.length;
   const hour=new Date().getHours();
   let mood='happy',say;const pst=S.pet?petStats():null;const ph=S.pet?petHealth():100;
   if(rest&&!full){say=['Rest up. The rink will wait for you.','Healing is training too. Streak is safe.','Doctor says rest. Puck says rest. Rest.'][new Date().getDate()%3];}
-  else if(frozen&&!full){say='Rest day. Get better soon, or sneak in a drill anyway.';}
+  else if(frozen&&!full){say='Rest day. Get better soon, or sneak in a habit anyway.';}
   else if(full){mood='excited';say=['Hat trick of effort!','Coach would be proud.','Streak secured. Nice.'][doneToday%3];}
   else if(doneToday>0){say=`${S.drills.length-doneToday} to go. Finish strong.`;}
-  else if(hour>=18&&st.streak>0){mood='worried';say=`Your ${st.streak}-day streak needs today's drills.`;}
-  else say=st.streak>0?`Day ${st.streak+1}. Let's go.`:'Fresh ice. Start a streak today.';
+  else if(hour>=18&&st.streak>0){mood='worried';say=`Your ${st.streak}-day streak needs today's habits.`;}
+  else say=st.streak>0?`Day ${st.streak+1}. Let's go.`:(S.hockey?'Fresh ice. Start a streak today.':'New day. Start a streak today.');
   if((S.days[t]||{}).double&&!full)say+=' Double XP is on!';
   const og=S.goals.filter(g=>!g.done);if(!full&&og.length&&doneToday===0&&hour<18)say+=` Goal: ${og[0].text}.`;
   if(S.pet&&!full&&!rest&&doneToday===0){if(pst.tummy<30)say=`${S.pet.name} is hungry. Feed me, then let's skate.`;else if(pst.clean<30)say=`${S.pet.name} is a bit stinky. Bath time?`;else if(pst.happy<30)say=`${S.pet.name} wants to play!`;}
@@ -1134,14 +1188,14 @@ function render(){
   $('say').textContent=say;drawMascot(mood);renderPet();
   const left=S.drills.filter(d=>!(S.days[t]||{done:[]}).done.includes(d.id)).length;
   $('startBtn').disabled=!left;$('startBtn').textContent=left===S.drills.length?'START':left?'CONTINUE':'DONE';
-  $('practiceTitle').textContent=left?(doneToday?'Keep it rolling':'Practice time'):'Practice complete';
-  const toChest=5-(st.fullDays%5);$('practiceHelp').textContent=left?`${left} drill${left===1?'':'s'} · about ${Math.max(5,Math.round(left*2.5))} min · 🎁 chest in ${toChest} full day${toChest===1?'':'s'}`:'See you tomorrow, superstar.';
+  $('practiceTitle').textContent=left?(doneToday?'Keep it rolling':(S.hockey?'Practice time':'Habit time')):'All done today';
+  const toChest=5-(st.fullDays%5);$('practiceHelp').textContent=left?`${left} habit${left===1?'':'s'} · about ${Math.max(5,Math.round(left*2.5))} min · 🎁 chest in ${toChest} full day${toChest===1?'':'s'}`:'See you tomorrow, superstar.';
   if(S.chestPending&&!sess.on&&!pendingCelebrate&&$('chest').hidden&&$('celebrate').hidden)setTimeout(()=>{if(S.chestPending&&!sess.on&&!pendingCelebrate&&$('chest').hidden&&$('celebrate').hidden)showChest();},1200);
   $('sndBtn').textContent=soundOn?'🔊':'🔇';
 
   // groups
   const g=$('groups');g.innerHTML='';
-  for(const c of CATS){
+  for(const c of cats()){
     const ds=S.drills.filter(d=>d.cat===c.id);if(!ds.length)continue;
     const done=ds.filter(d=>(S.days[t]||{done:[]}).done.includes(d.id)).length;
     const sec=document.createElement('div');sec.className='group';sec.style.setProperty('--cat',`var(--c-${c.id})`);
@@ -1175,8 +1229,8 @@ function onDayFull(r,t){
   r.full=true;confetti();sfx('horn');buzz([40,60,40,60,120]);if(!r.fullAt)r.fullAt=new Date().getHours();
   if(!r.fullBonus){r.fullBonus=true;addPucks(2,'Full day '+t);earnSnacks(2);if(S.pet){S.pet.g=(S.pet.g||0)+1;const st=petStats();st.happy=Math.min(100,st.happy+15);}}
   if(r.frozen&&r.manualFreeze){r.frozen=false;r.manualFreeze=false;S.freezes=Math.min(MAX_FREEZES,S.freezes+1);setTimeout(()=>toast('You did it anyway! Freeze refunded'),1800);}
-  setTimeout(()=>toast('GOAL! Day complete · +2 pucks'),300);
-  if(weekFull()===7&&!(r.weekBonus)){r.weekBonus=true;addPucks(10,'Perfect week');setTimeout(()=>toast('Perfect week! +10 pucks'),2400);}
+  setTimeout(()=>toast('GOAL! Day complete · +2 coins'),300);
+  if(weekFull()===7&&!(r.weekBonus)){r.weekBonus=true;addPucks(10,'Perfect week');setTimeout(()=>toast('Perfect week! +10 coins'),2400);}
   const cs=currentStreak();const m=MILESTONES.filter(x=>x<=cs&&!celebrated().includes(celKey(x,cs))).pop();if(m)queueCelebrate(m,cs);
   const fd=stats().fullDays;if(fd>0&&fd%5===0&&!S.chests.includes(fd)&&!S.chestPending){S.chestPending=fd;setTimeout(()=>toast('A treasure chest appeared!'),3600);}
   const earn=Math.floor(cs/7)*7;if(cs>=7&&earn>(S.freezeAt||0)){S.freezeAt=earn;if(S.freezes<MAX_FREEZES){S.freezes++;setTimeout(()=>toast(`${cs} days in a row! +1 streak freeze`),3000);}else setTimeout(()=>toast(`${cs} days in a row! Freeze bank is full`),3000);}
@@ -1192,31 +1246,41 @@ function renderProgress(st){
       if(k>t){i.style.visibility='hidden';}else{if(isFull(k))i.className='c';else if((S.days[k]||{}).frozen)i.className='f';else if(isPartial(k))i.className='p';if(k===t)i.classList.add('t');}
       i.title=k;col.appendChild(i);}
     h.appendChild(col);}
-  $('totals').innerHTML=CATS.map(c=>`<div class="card"><div class="eyebrow">${c.name}</div><div class="big num" style="color:${c.color}">${c.id==='fit'?st.catDays.fit:st.cat[c.id].toLocaleString()}</div><div class="help">${c.id==='fit'?'workouts':c.id==='shoot'?'shots':'reps'}</div></div>`).join('');
+  $('totals').innerHTML=cats().map(c=>`<div class="card"><div class="eyebrow">${c.name}</div><div class="big num" style="color:${c.color}">${c.id==='fit'?st.catDays.fit:S.hockey?(st.cat[c.id]||0).toLocaleString():(st.catDays[c.id]||0)}</div><div class="help">${c.id==='fit'?'workouts':!S.hockey?'days done':c.id==='shoot'?'shots':'reps'}</div></div>`).join('');
   $('badges').innerHTML=BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?'':'locked'}"><div class="ico">${b.ico}</div><div class="t">${b.t}</div></div>`).join('');
   $('rewardList').innerHTML=S.rewards.length?S.rewards.map(r=>{const u=unlocked(r,st);return `<div class="reward"><div><div>${esc(r.text)}</div><div class="cond">${condText(r)}</div></div>${r.claimed?'<span class="chip claimed">Claimed</span>':u?'<span class="chip unlocked">Unlocked!</span>':'<span class="chip">Locked</span>'}</div>`;}).join(''):'<p class="help">No rewards yet. Add some in Coach.</p>';
 }
 function unlocked(r,st){return r.type==='streak'?st.best>=r.value:r.type==='level'?st.level>=r.value:false;}
-function condText(r){return r.type==='streak'?r.value+'-day streak':r.type==='level'?'Reach level '+r.value:'Costs '+r.value+' pucks';}
+function condText(r){return r.type==='streak'?r.value+'-day streak':r.type==='level'?'Reach level '+r.value:'Costs '+r.value+' coins';}
 
 function renderRest(){const r=S.rest,on=!!(r&&r.until&&r.until>=today());$('restEnd').hidden=!on;$('restStart').textContent=on?'Change end date':'Start rest mode';
   if(!$('restUntil').value)$('restUntil').value=on?r.until:addDays(today(),27);if(!$('restFrom').value)$('restFrom').value=on?r.from:today();if(on&&!$('restNote').value)$('restNote').value=r.note||'';
   $('restStatus').textContent=on?`Rest mode is on until ${niceDate(r.until)} (started ${niceDate(r.from)}).`:(r&&r.until?`Last rest ended ${niceDate(r.until)}.`:'');}
 function renderCoach(){
   renderAward();renderPending();renderSync();renderRemind();renderRest();gateCoach();
-  const ed=$('drillEditor');const snap=JSON.stringify(S.drills);const keepEd=ed.dataset.snap===snap&&ed.contains(document.activeElement);ed.dataset.snap=snap;if(!keepEd)ed.innerHTML='';
-  for(const c of CATS){if(keepEd)break;
+  $('titleIn').value=S.title||'';$('titleIn').onchange=()=>{S.title=$('titleIn').value.trim()||S.title;save();render();};
+  $('nameIn').value=S.name||'';$('nameIn').onchange=()=>{S.name=$('nameIn').value.trim()||S.name;save();render();};
+  $('hockeyToggle').checked=!!S.hockey;$('hockeyToggle').onchange=()=>{S.hockey=$('hockeyToggle').checked;save();render();};
+  const ce=$('catEditor');if(!ce.contains(document.activeElement)){ce.innerHTML='';
+    cats().forEach((c,i)=>{const row=document.createElement('div');row.className='form-row';row.style.gridTemplateColumns='24px 1fr auto';
+      row.innerHTML=`<span class="cat-dot" style="background:${c.color}"></span><input value="${esc(c.name)}" aria-label="Group name"><button class="icon-btn" aria-label="Remove group">✕</button>`;
+      row.querySelector('input').onchange=e=>{c.name=e.target.value.trim()||c.name;save();render();};
+      row.querySelector('button').onclick=()=>{if(S.drills.some(d=>d.cat===c.id)){toast('Move or remove its habits first.');return;}if(cats().length<=1){toast('Keep at least one group.');return;}S.cats=cats().filter(x=>x!==c);save();render();};
+      ce.appendChild(row);});
+    const addc=document.createElement('button');addc.className='btn ghost';addc.textContent='+ Add group';addc.onclick=()=>{S.cats=cats().slice();S.cats.push({id:'c'+Date.now(),name:'New group',color:CAT_PAL[S.cats.length%CAT_PAL.length]});save();render();};ce.appendChild(addc);}
+  const ed=$('drillEditor');const snap=JSON.stringify(S.drills)+JSON.stringify(cats());const keepEd=ed.dataset.snap===snap&&ed.contains(document.activeElement);ed.dataset.snap=snap;if(!keepEd)ed.innerHTML='';
+  for(const c of cats()){if(keepEd)break;
     const wrap=document.createElement('div');
-    wrap.innerHTML=`<h2 style="font-size:.95rem;margin-bottom:6px"><span class="cat-dot" style="background:${c.color};margin-right:6px"></span>${c.name}</h2><div class="form-row head"><span>Drill</span><span>Target</span><span>Unit</span><span>XP</span><span></span></div>`;
+    wrap.innerHTML=`<h2 style="font-size:.95rem;margin-bottom:6px"><span class="cat-dot" style="background:${c.color};margin-right:6px"></span>${c.name}</h2><div class="form-row head"><span>Habit</span><span>Target</span><span>Unit</span><span>XP</span><span></span></div>`;
     for(const d of S.drills.filter(d=>d.cat===c.id)){
       const row=document.createElement('div');row.className='form-row';
-      row.innerHTML=`<input value="${esc(d.name)}" data-f="name" aria-label="Drill name"><input type="number" min="1" value="${d.target}" data-f="target" aria-label="Target"><input value="${esc(d.unit)}" data-f="unit" aria-label="Unit"><input type="number" min="1" value="${d.pts}" data-f="pts" aria-label="XP"><button class="icon-btn" aria-label="Remove drill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+      row.innerHTML=`<input value="${esc(d.name)}" data-f="name" aria-label="Habit name"><input type="number" min="1" value="${d.target}" data-f="target" aria-label="Target"><input value="${esc(d.unit)}" data-f="unit" aria-label="Unit"><input type="number" min="1" value="${d.pts}" data-f="pts" aria-label="XP"><button class="icon-btn" aria-label="Remove habit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
       row.querySelectorAll('input').forEach(inp=>{inp.id=`drill-${d.id}-${inp.dataset.f}`;inp.onchange=()=>{const f=inp.dataset.f;d[f]=(f==='target'||f==='pts')?Math.max(1,Number(inp.value)||1):inp.value.trim()||d[f];save();render();};});
       row.querySelector('button').onclick=()=>{S.drills=S.drills.filter(x=>x!==d);save();render();};
       wrap.appendChild(row);
     }
-    const add=document.createElement('button');add.className='btn ghost';add.style.marginTop='6px';add.textContent='+ Add '+c.name.toLowerCase()+' drill';
-    add.onclick=()=>{S.drills.push({id:'d'+Date.now(),cat:c.id,name:'New drill',target:10,unit:c.id==='shoot'?'shots':c.id==='fit'?'reps':'reps',pts:15});save();render();};
+    const add=document.createElement('button');add.className='btn ghost';add.style.marginTop='6px';add.textContent='+ Add '+c.name.toLowerCase()+' habit';
+    add.onclick=()=>{S.drills.push({id:'d'+Date.now(),cat:c.id,name:'New habit',target:10,unit:c.id==='shoot'?'shots':c.id==='fit'?'reps':'min',pts:15});save();render();};
     wrap.appendChild(add);ed.appendChild(wrap);
   }
   $('rewardEditor').innerHTML='';
@@ -1233,7 +1297,7 @@ function renderCoach(){
   $('ledgerList').innerHTML=led.length?led.map(l=>`<div class="l"><span class="d">${new Date(l.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${new Date(l.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span><span>${esc(l.r)}<span class="help"> · ${esc(l.dev||'')}</span></span><span class="num" style="color:${l.d>0?'var(--good)':'var(--accent)'};font-weight:700">${l.d>0?'+':''}${l.d}</span></div>`).join(''):'<p class="help" style="margin:0">No puck changes recorded yet.</p>';
 }
 
-function extraRow(e){return `<div class="extra"><div class="ico">${EXTRAS.find(x=>x.id===e.id)?.ico||'⭐'}</div><div><div>${esc(e.t)} <span class="stars">${'★'.repeat(e.stars)}</span></div>${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div><div class="pk num">+${e.pucks} 🏒 · +${e.xp} XP</div></div>`;}
+function extraRow(e){return `<div class="extra"><div class="ico">${[...EXTRAS,...EXTRAS_GENERIC].find(x=>x.id===e.id)?.ico||'⭐'}</div><div><div>${esc(e.t)} <span class="stars">${'★'.repeat(e.stars)}</span></div>${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div><div class="pk num">+${e.pucks} 🏒 · +${e.xp} XP</div></div>`;}
 
 /* ---------- rink ---------- */
 // ---- the pet: a puck you hatch, feed and raise ----
@@ -1286,10 +1350,10 @@ const CARE=[{id:'sleep',t:'Slept well',ico:'🛏️'},{id:'water',t:'Drank water
 const TRIPS=['skated the whole Rideau Canal and back','snuck into the Hockey Hall of Fame and napped in the Cup','watched the Sceptres practise from the rafters','went to Tim Hortons and came back smelling like Timbits','played shinny on a frozen pond under the stars','hitched a ride on a Zamboni for three laps','went to Cole Harbour to see where Nathan MacKinnon learned to skate','slept inside a goalie glove by mistake','rode the GO train to Niagara Falls and got misty','played road hockey with a gang of raccoons','saw the northern lights from a rink in Yellowknife','found a 1972 puck frozen in Lake Ontario','got stuck in a Winnipeg snowbank, dug out by a husky','sat on the bench at a PWHL game and nobody noticed','learned a new celly from a goose'];
 function petStage(){const g=S.pet?S.pet.g||0:0;let i=0;for(let k=0;k<STAGES.length;k++)if(g>=STAGES[k][1])i=k;return i;}
 function fedToday(){return S.pet&&S.pet.fedOn?(S.pet.fedOn[today()]||0):0;}
-function hatchPet(species,name){const sp=SPECIES.find(x=>x.id===species)||SPECIES[0];S.pet={species:sp.id,name:(name||sp.name).slice(0,16),born:today(),g:0,snacks:6,fedOn:{},trip:null,trips:0,hearts:0,playOn:{},log:[]};petLog(`${S.pet.name} the ${sp.t.toLowerCase()} joined the team!`);save();}
-let pickSp='cheetah';
+function hatchPet(species,name){const sp=SPECIES.find(x=>x.id===species)||SPECIES[0];S.pet={species:sp.id,name:(name||sp.name).slice(0,16),born:today(),g:0,snacks:6,fedOn:{},trip:null,trips:0,hearts:0,playOn:{},log:[]};petLog(`${S.pet.name} the ${sp.t.toLowerCase()} came home!`);save();}
+let pickSp='puppy';
 function speciesSvg(id,stage){const keep=S.pet;S.pet={species:id,g:STAGES[stage||0][1]};const s=document.createElementNS('http://www.w3.org/2000/svg','svg');drawMascot('excited',s,{noGear:true});S.pet=keep;return `<svg viewBox="0 0 100 100">${s.innerHTML}</svg>`;}
-function renderPicks(){$('picks').innerHTML=SPECIES.map(x=>`<button class="pick" data-sp="${x.id}" aria-pressed="${x.id===pickSp}" title="${x.d}">${art(`pets/${x.id}/baby.png`,speciesSvg(x.id,0))}<span>${x.t}</span></button>`).join('');$('picks').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{pickSp=b.dataset.sp;const sp=SPECIES.find(x=>x.id===pickSp);if(!$('petNameIn').value||SPECIES.some(x=>x.name===$('petNameIn').value))$('petNameIn').value=sp.name;renderPicks();});}
+function renderPicks(){$('picks').innerHTML=SPECIES.filter(x=>x.id==='puppy').map(x=>`<button class="pick" data-sp="${x.id}" aria-pressed="${x.id===pickSp}" title="${x.d}">${art(`pets/${x.id}/baby.png`,speciesSvg(x.id,0))}<span>${x.t}</span></button>`).join('');$('picks').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{pickSp=b.dataset.sp;const sp=SPECIES.find(x=>x.id===pickSp);if(!$('petNameIn').value||SPECIES.some(x=>x.name===$('petNameIn').value))$('petNameIn').value=sp.name;renderPicks();});}
 function petSvg(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 100');drawMascot('excited',s,{noGear:true});return `<svg viewBox="0 0 100 100">${s.innerHTML}</svg>`;}
 function earnSnacks(n){if(S.pet&&n)S.pet.snacks=Math.max(0,(S.pet.snacks||0)+n);}
 function seededPick(arr,seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;return arr[h%arr.length];}
@@ -1301,7 +1365,7 @@ function makeTrip(){if(!S.pet)return;const t=today(),y=addDays(t,-1);if(S.pet.tr
 function openTrip(){const tr=S.pet&&S.pet.trip;if(!tr||tr.opened)return;tr.opened=true;S.pet.trips=(S.pet.trips||0)+1;let what;petLog(`Trip: ${tr.story}.`);
   if(tr.prize.kind==='pucks'){const n=tr.prize.n*(bondLevel()>=3?2:1);addPucks(n,'Souvenir from '+S.pet.name);what=`${n} puck${n>1?'s':''}`;}
   else if(tr.prize.kind==='snacks'){earnSnacks(tr.prize.n);what=`${tr.prize.n} snack${tr.prize.n>1?'s':''}`;}
-  else{const pool=boxPool();if(pool.length){const w=winItem(pool[Math.floor(Math.random()*pool.length)]);what=w.html;}else{addPucks(3,'Souvenir from '+S.pet.name);what='3 pucks';}}
+  else{const pool=boxPool();if(pool.length){const w=winItem(pool[Math.floor(Math.random()*pool.length)]);what=w.html;}else{addPucks(3,'Souvenir from '+S.pet.name);what='3 coins';}}
   save();confetti();sfx('ding');$('tripBody').innerHTML=`<div class="trip-story">Last night ${esc(S.pet.name)} ${tr.story}.</div><div class="trip-prize pop">Brought back: ${what}</div>`;$('tripOpen').hidden=true;setTimeout(render,2500);}
 function petReact(kind,line){const m=$('petPic')&&!$('petPic').hidden?$('petPic'):$('mascot');if(!m)return;['petPic','mascot'].forEach(id=>$(id)&&$(id).classList.remove('bounce','hop','spin','slide','nap'));void m.offsetWidth;
   const bond=bondLevel();const k=kind==='hop'&&bond>=1&&Math.random()<.35?'spin':kind;m.classList.add(k);
@@ -1315,7 +1379,7 @@ function petAge(){if(!S.pet||!S.pet.born)return 0;const [y,m,d]=S.pet.born.split
 const BOND=[['Teammates',0],['Buddies',10],['Best friends',25],['Linemates for life',50]];
 const PET_TALK={
   cheetah:['Race you to the blue line!','Fastest skater in the family. Facts.','Spots are for speed.','Zoom zoom. Snack?'],
-  kitten:['Purrrr. Nice toe drag.','I knocked a puck off the table. On purpose.','Soft hands, sharp claws.','Nap, then drills, then nap.'],
+  kitten:['Purrrr. Nice toe drag.','I knocked a puck off the table. On purpose.','Soft hands, sharp claws.','Nap, then habits, then nap.'],
   puppy:['WHO\'S READY TO PRACTISE? ME!','I fetched the puck. Again. Again!','Good girl. Treat?','Tail wag speed: maximum.'],
   moose:['Big. Strong. Canadian.','Ate a shrub, feel great.','My antlers are coming in. Look!','Nobody checks a moose.'],
   bear:['Outdoor games are the best games.','I like the cold. You should see my backyard.','Snow day every day, please.','Big paws, big saves.'],
@@ -1324,7 +1388,8 @@ const PET_TALK={
   bunny:['Hop, hop, snipe.','Carrot before practice, carrot after.','My ears hear every whistle.','Quick feet, quicker hands.'],
   fox:['Sly like a fox, sneaky like a backhand.','Did someone say five-hole?','Clever players win in the corners.','Fluffy tail, deadly shot.']
 };
-const PET_CHEER=['Nice one!','That\'s my linemate!','Did you see that?!','Coach would clap.','Another one!','Legs feeling good?','Snack earned!'];
+const PET_CHEER_HK=['Nice one!','That\'s my linemate!','Did you see that?!','Coach would clap.','Another one!','Legs feeling good?','Snack earned!'];
+const PET_CHEER=new Proxy([],{get:(t,k)=>{const a=S.hockey?PET_CHEER_HK:['Nice one!','Yay, you did it!','Did you see that?!','So proud of you!','Another one!','Best day!','Snack earned!'];return a[k];}});
 // ---- care loop: foods, wash, play; tummy / clean / happy bars, health ----
 const FOODS=[
   {id:'carrot',ico:'🥕',t:'Carrot',cost:1,tummy:15,happy:2},
@@ -1342,7 +1407,7 @@ function petStats(){const p=S.pet;if(!p)return null;if(!p.st)p.st={tummy:60,clea
 function petHealth(){const st=petStats();return st?Math.round((st.tummy+st.clean+st.happy)/3):0;}
 function feedPet(id){if(!S.pet)return;const t=today();const food=FOODS.find(f=>f.id===id)||FOODS[0];const st=petStats();S.pet.fedOn=S.pet.fedOn||{};S.pet.ate=S.pet.ate||{};
   if(st.tummy>=95){toast(`${S.pet.name} is full. Try later.`);petReact('bounce','So full. Maybe a nap?');return;}
-  if((S.pet.snacks||0)<food.cost){toast(`Need ${food.cost} snack${food.cost>1?'s':''} for ${food.t.toLowerCase()}. Drills earn them.`);return;}
+  if((S.pet.snacks||0)<food.cost){toast(`Need ${food.cost} snack${food.cost>1?'s':''} for ${food.t.toLowerCase()}. Habits earn them.`);return;}
   if(food.daily&&S.pet.ate[t+':'+food.id]){toast('Cake is once a day. Dentist\'s orders.');return;}
   const before=petStage();const fav=FAV[S.pet.species]===food.id;
   S.pet.snacks-=food.cost;S.pet.fedOn[t]=(S.pet.fedOn[t]||0)+1;S.pet.ate[t+':'+food.id]=1;S.pet.g=(S.pet.g||0)+1;
@@ -1359,12 +1424,12 @@ function playPet(kind){if(!S.pet)return;if(kind==='wash')return washPet();const 
   const lines={pat:(PET_TALK[sp]||PET_TALK.cheetah)[0],play:['Fetch! Got it!','One-timer! Top shelf!','Again! Again!'][n%3],nap:'Zzz… five more minutes…'};
   if(kind==='nap'){petReact('nap',lines.nap);st.happy=Math.min(100,st.happy+4);}else{petReact(kind==='pat'?'pat':'slide',lines[kind]);st.happy=Math.min(100,st.happy+(kind==='play'?18:8));}
   sfx('tap');buzz(8);
-  if(n<3){S.pet.playOn[t]=n+1;addHearts(1);}else if(kind!=='nap')toast('Enough play for today. Feed me or do a drill!');
+  if(n<3){S.pet.playOn[t]=n+1;addHearts(1);}else if(kind!=='nap')toast('Enough play for today. Feed me or do a habit!');
   save();renderPet();}
 function syncMood(){const m=$('mascot');if(!m||!S.pet||!S.pet.species)return;const want=petHealth()<35?'worried':(S.pet.st.tummy<30&&new Date().getHours()>=12?'sleepy':'happy');if(m.dataset.mood!==want&&m.dataset.mood!=='excited')drawMascot(want);}
 function bar(id,v){const el=$(id);if(!el)return;el.style.width=Math.max(0,Math.min(100,v))+'%';el.className=v<30?'low':v<60?'mid':'';}
-function renderPet(){const p=S.pet;$('eggCard').hidden=!!p;if(!p&&!$('picks').children.length){renderPicks();$('petNameIn').value=SPECIES[0].name;}$('petRow').hidden=!p;$('tripCard').hidden=true;$('careCard').hidden=true;if(!p)return;
-  const st=petStats();const sg=petStage(),next=STAGES[sg+1];$('petName').textContent=p.name;$('petStage').textContent=STAGES[sg][0]+' · '+petAge()+' day'+(petAge()===1?'':'s')+' old';
+function renderPet(){const p=S.pet;$('eggCard').hidden=!!p;if(!p&&!$('picks').children.length){renderPicks();$('petNameIn').value=(SPECIES.find(x=>x.id==='puppy')||SPECIES[0]).name;}$('petRow').hidden=!p;$('tripCard').hidden=true;$('careCard').hidden=true;if(!p)return;
+  const st=petStats();const sg=petStage(),next=STAGES[sg+1];$('petName').textContent=p.name;$('petWear').textContent=S.hockey?'':SUPPLIES.filter(o=>S.wear.includes(o.id)).map(o=>o.ico).join('');$('petStage').textContent=STAGES[sg][0]+' · '+petAge()+' day'+(petAge()===1?'':'s')+' old';
   const growPct=next?Math.round(((p.g||0)-STAGES[sg][1])/(next[1]-STAGES[sg][1])*100):100;bar('bGrow',growPct);bar('bTummy',st.tummy);bar('bClean',st.clean);bar('bHappy',st.happy);
   $('growText').textContent=next?`${next[1]-(p.g||0)} meals to ${next[0]}`:'fully grown';
   const h=petHealth();$('healthText').textContent=`${h}%`;$('healthBadge').className='health '+(h<35?'low':h<65?'mid':'');
@@ -1420,7 +1485,11 @@ function renderDen(){const el=$('den');if(!el)return;const has=id=>(S.den||[]).i
   if(has('bowl'))g+=pk('M300 196h50q0 18-25 18t-25-18z',{f:'#ffe08a'})+pk('M306 194q19-10 38 0',{c:'#ff7aa2',w:5});
   if(has('bag'))g+=pk('M330 160h60v40h-60z',{f:'#6cb4ff'})+pk('M345 160v-10h30v10',{w:2.4})+pk('M330 176h60',{c:'#fff',w:2});
   if(has('mininet'))g+=pk('M60 205V165h50v40',{f:'#fff'})+pk('M60 205V165h50v40',{c:'#ff7aa2',w:3.5})+pk('M70 172v33M80 172v33M90 172v33M100 172v33M60 182h50M60 194h50',{w:1,c:'#a08a7c'});
-  g+=`<g transform="translate(150 118) scale(0.95)">${document.getElementById('mascot').innerHTML}</g>`;
+  const toys=SUPPLIES.filter(o=>o.kind==='toy'&&S.supplies.includes(o.id));const spots=[[50,205],[345,210],[20,165],[380,170],[120,212],[300,160]];
+  toys.slice(0,6).forEach((o,i)=>{const [x,y]=spots[i];g+=`<text x="${x}" y="${y}" font-size="22" text-anchor="middle">${o.ico}</text>`;});
+  const pic=$('denPet');const files=S.pet&&S.pet.species?petArtFiles('happy'):[];const f=files.find(f=>ART_OK[f]);
+  if(pic){if(f){pic.src=ART+f;pic.hidden=false;}else pic.hidden=true;}
+  if(!f)g+=`<g transform="translate(150 118) scale(0.95)">${document.getElementById('mascot').innerHTML}</g>`;
   el.innerHTML=g;$('denCount').textContent=`${(S.den||[]).length} of ${DEN.length} things`;$('denTitle').textContent=(S.pet?S.pet.name:'Pet')+"'s den";}
 function renderDiary(){const el=$('diary');if(!el)return;const p=S.pet;$('diaryCard').hidden=!p;if(!p)return;
   const bl=bondLevel();$('diaryHead').innerHTML=`<span>${petAge()} day${petAge()===1?'':'s'} old</span><span>${STAGES[petStage()][0]}</span><span>💗 ${p.hearts||0} · ${BOND[bl][0]}</span><span>🧳 ${p.trips||0} trip${p.trips===1?'':'s'}</span>`;
@@ -1475,9 +1544,9 @@ function renderProfile(st){const p=S.profile;
     const prog=tracked?`<span class="num">${pr.cur} / ${pr.tgt} ${TRACK_LABEL[g.track]||''}</span> · `:'';
     const action=g.done?'':g.track==='count'?'<button class="plus" aria-label="Add one">+</button>':'';
     const chk=g.done?'<button class="chk" aria-label="Done">✓</button>':(!tracked||reached)?`<button class="${tracked?'claim':'chk'}" aria-label="Mark done">${tracked?'Claim!':''}</button>`:'<span></span>';
-    return `<div class="goal ${g.done?'done':''}" data-id="${g.id}">${chk}<div><div class="gt">${esc(g.text)}</div>${bar}<div class="gd">${prog}${GOAL_LABEL[g.span]} · ${GOAL_PK[g.span]} pucks${g.done?' · done '+g.doneOn.slice(5)+(g.pending?' · waiting for Coach OK':''):''} ${left}</div></div>${action}<button class="x" aria-label="Remove goal">✕</button></div>`;}).join('')||'<p class="help" style="margin:0">No goals yet. What do you want to nail this week?</p>';
+    return `<div class="goal ${g.done?'done':''}" data-id="${g.id}">${chk}<div><div class="gt">${esc(g.text)}</div>${bar}<div class="gd">${prog}${GOAL_LABEL[g.span]} · ${GOAL_PK[g.span]} coins${g.done?' · done '+g.doneOn.slice(5)+(g.pending?' · waiting for Coach OK':''):''} ${left}</div></div>${action}<button class="x" aria-label="Remove goal">✕</button></div>`;}).join('')||'<p class="help" style="margin:0">No goals yet. What do you want to nail this week?</p>';
   $('goalList').querySelectorAll('.goal').forEach(el=>{const g=S.goals.find(x=>x.id===el.dataset.id);
-    const fin=()=>{if(g.done)return;g.done=true;g.doneOn=today();if(S.settings.confirmGames){g.pending=true;save();confetti();toast('Goal smashed! Coach will OK the pucks');}else{g.paid=true;addPucks(GOAL_PK[g.span],'Goal: '+g.text);save();confetti();toast(`Goal smashed! +${GOAL_PK[g.span]} pucks`);}render();};
+    const fin=()=>{if(g.done)return;g.done=true;g.doneOn=today();if(S.settings.confirmGames){g.pending=true;save();confetti();toast('Goal smashed! Coach will OK the coins');}else{g.paid=true;addPucks(GOAL_PK[g.span],'Goal: '+g.text);save();confetti();toast(`Goal smashed! +${GOAL_PK[g.span]} coins`);}render();};
     el.querySelector('.chk')?.addEventListener('click',fin);el.querySelector('.claim')?.addEventListener('click',fin);
     el.querySelector('.plus')?.addEventListener('click',()=>{g.count=(g.count||0)+1;save();if(g.count>=g.target)toast('Target reached! Tap Claim');render();});
     el.querySelector('.x').onclick=()=>{S.goals=S.goals.filter(x=>x!==g);save();render();};});
@@ -1505,7 +1574,7 @@ function renderGames(){
     let tiles=tg.map(k=>{const hit=g.result&&g.result[k]>=g.targets[k];return `<div class="t ${g.result?(hit?'hit':'miss'):''}"><div class="v num">${g.result?g.result[k]+' / ':''}${g.targets[k]}</div><div class="l">${k}</div></div>`;}).join('');
     if(g.result)for(const k of ['goals','assists']){if(g.targets[k]==null)tiles+=`<div class="t ${g.result[k]>0?'hit':''}"><div class="v num">${g.result[k]||0}</div><div class="l">${k}</div></div>`;}
     const eff=g.effort?`<div class="effort ${g.result&&g.result.effortDone?'hit':''}">${g.result?(g.result.effortDone?'✓ ':'✗ '):'🎯 '}${esc(g.effort)}</div>`:'';
-    const body=g.result?`<div class="help">${g.pending?'⏳ Waiting for Coach to confirm · ':'Earned '}${g.pucks} pucks · ${g.result.goals||0} G, ${g.result.assists||0} A · ${g.hits} of ${tg.length+(g.effort?1:0)} targets</div>`:
+    const body=g.result?`<div class="help">${g.pending?'⏳ Waiting for Coach to confirm · ':'Earned '}${g.pucks} coins · ${g.result.goals||0} G, ${g.result.assists||0} A · ${g.hits} of ${tg.length+(g.effort?1:0)} targets</div>`:
       `<div class="result-form">${['goals','assists'].concat(tg.includes('shots')?['shots']:[]).map(k=>`<label>${k[0].toUpperCase()+k.slice(1)}<input type="number" min="0" max="50" inputmode="numeric" data-k="${k}" value="0"></label>`).join('')}</div>
        ${g.effort?`<label class="chkrow"><input type="checkbox" data-k="effortDone">I did my effort goal</label>`:''}
        <div class="actions"><button class="btn" data-act="finish">Enter result</button><button class="btn ghost" data-act="del">Remove</button></div>`;
@@ -1518,18 +1587,18 @@ function renderGames(){
       if(g.effort&&res.effortDone){hits++;pk+=GAME_PK.effort;}
       if(total>0&&hits===total)pk+=GAME_PK.all;
       g.result=res;g.hits=hits;g.pucks=pk;
-      if(S.settings.confirmGames&&pk>0){g.pending=true;save();render();toast(`${hits} of ${total} targets. Waiting for Coach to OK the pucks.`);return;}
+      if(S.settings.confirmGames&&pk>0){g.pending=true;save();render();toast(`${hits} of ${total} targets. Waiting for Coach to OK the coins.`);return;}
       addPucks(pk,`Game vs ${g.opp||'?'} ${g.date}`);g.paid=true;save();checkBadges();render();
-      if(pk>0){confetti();toast(`${res.goals||0} G, ${res.assists||0} A · +${pk} pucks`);}else toast('Logged. Next game, new targets.');});});
+      if(pk>0){confetti();toast(`${res.goals||0} G, ${res.assists||0} A · +${pk} coins`);}else toast('Logged. Next game, new targets.');});});
 }
 function renderPending(){const pend=S.games.filter(g=>g.pending),pg=S.goals.filter(g=>g.pending);$('pendingCard').hidden=!pend.length&&!pg.length;$('confirmGames').checked=!!S.settings.confirmGames;
-  $('pendingGoals').innerHTML=pg.map(g=>`<div class="pending" data-id="${g.id}"><div><b>Goal:</b> ${esc(g.text)}</div><div class="help">${GOAL_LABEL[g.span]} · marked done ${g.doneOn} → ${GOAL_PK[g.span]} pucks</div><div class="actions"><button class="btn" data-act="ok">Confirm, pay ${GOAL_PK[g.span]} pucks</button><button class="btn ghost" data-act="back">Not yet</button></div></div>`).join('');
+  $('pendingGoals').innerHTML=pg.map(g=>`<div class="pending" data-id="${g.id}"><div><b>Goal:</b> ${esc(g.text)}</div><div class="help">${GOAL_LABEL[g.span]} · marked done ${g.doneOn} → ${GOAL_PK[g.span]} coins</div><div class="actions"><button class="btn" data-act="ok">Confirm, pay ${GOAL_PK[g.span]} coins</button><button class="btn ghost" data-act="back">Not yet</button></div></div>`).join('');
   $('pendingGoals').querySelectorAll('.pending').forEach(el=>{const g=S.goals.find(x=>x.id===el.dataset.id);
-    el.querySelector('[data-act=ok]').onclick=()=>{g.pending=false;if(!g.paid){g.paid=true;addPucks(GOAL_PK[g.span],'Goal: '+g.text+' (confirmed)');}save();render();toast(`Paid ${GOAL_PK[g.span]} pucks`);};
+    el.querySelector('[data-act=ok]').onclick=()=>{g.pending=false;if(!g.paid){g.paid=true;addPucks(GOAL_PK[g.span],'Goal: '+g.text+' (confirmed)');}save();render();toast(`Paid ${GOAL_PK[g.span]} coins`);};
     el.querySelector('[data-act=back]').onclick=()=>{g.pending=false;g.done=false;g.doneOn=null;save();render();toast('Goal reopened');};});
-  $('pendingList').innerHTML=pend.map(g=>`<div class="pending" data-id="${g.id}"><div><b>vs ${esc(g.opp||'?')}</b> · ${g.date}</div><div class="help">${g.result.goals||0} goals, ${g.result.assists||0} assists${g.targets.shots!=null?`, ${g.result.shots||0} shots`:''} · targets: ${['goals','assists','shots'].filter(k=>g.targets[k]!=null).map(k=>`${k} ${g.result[k]} of ${g.targets[k]}`).join(', ')||'none'}${g.effort?` · effort ${g.result.effortDone?'✓':'✗'}`:''} → ${g.pucks} pucks</div><div class="actions"><button class="btn" data-act="ok">Confirm, pay ${g.pucks} pucks</button><button class="btn ghost" data-act="back">Send back</button></div></div>`).join('');
+  $('pendingList').innerHTML=pend.map(g=>`<div class="pending" data-id="${g.id}"><div><b>vs ${esc(g.opp||'?')}</b> · ${g.date}</div><div class="help">${g.result.goals||0} goals, ${g.result.assists||0} assists${g.targets.shots!=null?`, ${g.result.shots||0} shots`:''} · targets: ${['goals','assists','shots'].filter(k=>g.targets[k]!=null).map(k=>`${k} ${g.result[k]} of ${g.targets[k]}`).join(', ')||'none'}${g.effort?` · effort ${g.result.effortDone?'✓':'✗'}`:''} → ${g.pucks} coins</div><div class="actions"><button class="btn" data-act="ok">Confirm, pay ${g.pucks} coins</button><button class="btn ghost" data-act="back">Send back</button></div></div>`).join('');
   $('pendingList').querySelectorAll('.pending').forEach(el=>{const g=S.games.find(x=>x.id===el.dataset.id);
-    el.querySelector('[data-act=ok]').onclick=()=>{if(g.paid){g.pending=false;save();render();return;}g.pending=false;g.paid=true;addPucks(g.pucks,`Game vs ${g.opp||'?'} ${g.date} (confirmed)`);save();checkBadges();render();toast(`Paid ${g.pucks} pucks`);};
+    el.querySelector('[data-act=ok]').onclick=()=>{if(g.paid){g.pending=false;save();render();return;}g.pending=false;g.paid=true;addPucks(g.pucks,`Game vs ${g.opp||'?'} ${g.date} (confirmed)`);save();checkBadges();render();toast(`Paid ${g.pucks} coins`);};
     el.querySelector('[data-act=back]').onclick=()=>{g.pending=false;g.result=null;g.hits=0;g.pucks=0;save();render();toast('Sent back for her to re-enter');};});}
 $('confirmGames').onchange=()=>{S.settings.confirmGames=$('confirmGames').checked;save();};
 $('gEffort').onchange=()=>{$('gEffortCustom').hidden=$('gEffort').value!=='custom';};
@@ -1540,25 +1609,25 @@ $('gAdd').onclick=()=>{const t={};[['goals','gGoals'],['assists','gAssists'],['s
   ['gOpp','gGoals','gAssists','gShots','gEffortCustom'].forEach(id=>$(id).value='');$('gDate').value=today();save();render();toast('Targets set. Go get them!');};
 
 /* ---------- awards (parent) ---------- */
-let awardSel=EXTRAS[0].id,awardStars=0,awardConfirm=false;
+let awardSel='other',awardStars=0,awardConfirm=false;
 function renderAward(){
-  $('awardOpts').innerHTML=EXTRAS.map(x=>`<button class="opt" data-id="${x.id}" aria-pressed="${x.id===awardSel}">${x.ico} ${x.t}</button>`).join('');
+  $('awardOpts').innerHTML=extras().map(x=>`<button class="opt" data-id="${x.id}" aria-pressed="${x.id===awardSel}">${x.ico} ${x.t}</button>`).join('');
   $('awardOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{awardSel=b.dataset.id;renderAward();});
   $('awardStars').querySelectorAll('.star').forEach(b=>{b.classList.toggle('on',Number(b.dataset.s)<=awardStars);b.onclick=()=>{awardStars=Number(b.dataset.s);renderAward();};});
   $('starHint').textContent=awardStars?STAR_TEXT[awardStars]:'Tap to rate';
-  const x=EXTRAS.find(e=>e.id===awardSel);const pk=x.pk+STAR_BONUS[awardStars];
+  const x=extras().find(e=>e.id===awardSel)||extras()[0];const pk=x.pk+STAR_BONUS[awardStars];
   $('awardPk').value=pk;$('awardXp').value=x.xp;
-  $('awardPreview').textContent=`Suggested: ${pk} pucks, ${x.xp} XP. Change the numbers if you like.`;
+  $('awardPreview').textContent=`Suggested: ${pk} coins, ${x.xp} XP. Change the numbers if you like.`;
   const dt=$('awardDate');dt.max=today();if(!dt.value||dt.value>dt.max)dt.value=today();
 }
-$('awardBtn').onclick=()=>{const x=EXTRAS.find(e=>e.id===awardSel);if(!awardStars){toast('Pick a star rating first');return;}
+$('awardBtn').onclick=()=>{const x=extras().find(e=>e.id===awardSel)||extras()[0];if(!awardStars){toast('Pick a star rating first');return;}
   let k=$('awardDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||k>today())k=today();
   const r=dayRec(k);r.extras=r.extras||[];
   const pk=Math.max(0,Math.min(50,Math.round(Number($('awardPk').value))||0)),xp=Math.max(0,Math.min(500,Math.round(Number($('awardXp').value))||0));
-  if(pk>20&&!awardConfirm){awardConfirm=true;$('awardBtn').textContent=`Really award ${pk} pucks? Tap again`;toast(`${pk} pucks is a lot. Tap Award again to confirm.`);return;}
+  if(pk>20&&!awardConfirm){awardConfirm=true;$('awardBtn').textContent=`Really award ${pk} coins? Tap again`;toast(`${pk} coins is a lot. Tap Award again to confirm.`);return;}
   const note=$('awardNote').value.trim();
   r.extras.push({id:x.id,t:x.id==='other'&&note?note:x.t,stars:awardStars,note:x.id==='other'?'':note,pucks:pk,xp:xp,at:Date.now()});
-  addPucks(pk,`Extra: ${x.id==='other'&&note?note:x.t} ${'★'.repeat(awardStars)} ${k}`);awardConfirm=false;$('awardBtn').textContent='Award';$('awardNote').value='';awardStars=0;$('awardDate').value=today();save();checkBadges();render();confetti();toast(`Awarded for ${k===today()?'today':k}! +${pk} pucks`);showView(k===today()?'today':'progress');};
+  addPucks(pk,`Extra: ${x.id==='other'&&note?note:x.t} ${'★'.repeat(awardStars)} ${k}`);awardConfirm=false;$('awardBtn').textContent='Award';$('awardNote').value='';awardStars=0;$('awardDate').value=today();save();checkBadges();render();confetti();toast(`Awarded for ${k===today()?'today':k}! +${pk} coins`);showView(k===today()?'today':'progress');};
 
 ['awardPk','awardXp'].forEach(id=>$(id).addEventListener('input',()=>{$('awardPreview').textContent='Custom amount';awardConfirm=false;$('awardBtn').textContent='Award';}));
 
@@ -1599,26 +1668,32 @@ document.getElementById('syncOff').onclick=()=>{syncCode='';try{localStorage.rem
 /* ---------- parent PIN ---------- */
 let coachUnlocked=false;
 function gateCoach(){const setup=!S.pin;const need=!setup&&!coachUnlocked;$('pinSetup').hidden=!setup;$('pinGate').hidden=!need;$('coachBody').hidden=setup||need;}
-$('pinCreate').onclick=()=>{const a=$('pinNew').value.trim(),b=$('pinNew2').value.trim();if(!/^\d{4,6}$/.test(a)){toast('PIN must be 4 to 6 digits');return;}if(a!==b){toast('The two PINs don\'t match');return;}S.pin=a;coachUnlocked=true;save();$('pinNew').value='';$('pinNew2').value='';gateCoach();toast('PIN set. Coach tab unlocked.');};
+$('pinCreate').onclick=()=>{const a=$('pinNew').value.trim(),b=$('pinNew2').value.trim();if(!/^\d{4,6}$/.test(a)){toast('PIN must be 4 to 6 digits');return;}if(a!==b){toast('The two PINs don\'t match');return;}S.pin=a;coachUnlocked=true;save();$('pinNew').value='';$('pinNew2').value='';gateCoach();toast('PIN set. Parent tab unlocked.');};
 $('pinSubmit').onclick=()=>{if($('pinInput').value===S.pin){coachUnlocked=true;$('pinInput').value='';gateCoach();}else{toast('Wrong PIN');$('pinInput').value='';}};
 $('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinSubmit').click();});
 $('pinSave').onclick=()=>{const v=$('pinSet').value.trim();if(!/^\d{4,6}$/.test(v)){toast('PIN must be 4 to 6 digits');return;}S.pin=v;save();$('pinSet').value='';toast('PIN changed');};
 
 /* ---------- shop & rest day ---------- */
 function renderShop(){const t=today();const r=S.days[t]||{};
+  $('shopSupplies').innerHTML=SUPPLIES.map(o=>{const own=S.supplies.includes(o.id),on=S.wear.includes(o.id);
+    return `<div class="item ${own?'owned':''} ${on?'equipped':''}"><div class="ico">${art(`shop/${o.id}.png`,ico(o))}</div><div><b>${o.t}</b>${on?' <span class="chip unlocked">Wearing</span>':''}<div class="d">${o.d}</div></div><button class="buy" data-s="${o.id}" ${!own&&(o.rare||S.pucks<o.cost)?'disabled':''}>${own?(o.kind==='wear'?(on?'Take off':'Wear it'):'In the den'):o.rare?'📦 Blind box':o.cost+' 🪙'}</button></div>`;}).join('');
+  $('shopSupplies').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const o=SUPPLIES.find(x=>x.id===b.dataset.s);
+    if(!S.supplies.includes(o.id)){if(o.rare)return;if(!spendPucks(o.cost,'Supplies: '+o.t))return;S.supplies.push(o.id);if(o.kind==='wear')S.wear.push(o.id);if(S.pet){petLog(`Got a ${o.t.toLowerCase()}.`);setTimeout(()=>petReact('hop',o.kind==='toy'?'A new toy! Mine mine mine!':'Ooh, do I look good?'),300);}confetti();toast(`You got the ${o.t}!`);}
+    else if(o.kind==='wear'){if(S.wear.includes(o.id))S.wear=S.wear.filter(x=>x!==o.id);else{S.wear.push(o.id);if(S.wear.length>3)S.wear.shift();}}
+    save();render();});
   $('shopOutfits').innerHTML=OUTFITS.map(o=>{const own=S.owned.includes(o.id),eq=S.equip.includes(o.id);
-    return `<div class="item ${own?'owned':''} ${eq?'equipped':''}"><div class="ico">${ico(o)}</div><div><b>${o.t}</b>${eq?' <span class="chip unlocked">Wearing</span>':''}<div class="d">${o.d}</div></div><button class="buy" data-o="${o.id}" ${!own&&(o.rare||S.pucks<o.cost)?'disabled':''}>${own?(eq?'Take off':'Put on'):o.rare?'🎁 Chest':o.cost+' 🏒'}</button></div>`;}).join('');
+    return `<div class="item ${own?'owned':''} ${eq?'equipped':''}"><div class="ico">${ico(o)}</div><div><b>${o.t}</b>${eq?' <span class="chip unlocked">Wearing</span>':''}<div class="d">${o.d}</div></div><button class="buy" data-o="${o.id}" ${!own&&(o.rare||S.pucks<o.cost)?'disabled':''}>${own?(eq?'Take off':'Put on'):o.rare?'🎁 Chest':o.cost+' 🪙'}</button></div>`;}).join('');
   $('shopOutfits').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const o=OUTFITS.find(x=>x.id===b.dataset.o);
     if(!S.owned.includes(o.id)){if(o.rare)return;if(!spendPucks(o.cost,'Outfit: '+o.t))return;S.owned.push(o.id);S.equip.push(o.id);confetti();toast(`You got the ${o.t}!`);}
     else{const i=S.equip.indexOf(o.id);if(i>=0)S.equip.splice(i,1);else S.equip.push(o.id);}
     save();render();});
-  $('shopDen').innerHTML=DEN.map(it=>{const own=(S.den||[]).includes(it.id);return `<div class="item ${own?'owned':''}"><div class="ico">${art(`shop/${it.id}.png`,ico(it))}</div><div><b>${it.t}</b><div class="d">${it.d}</div></div><button class="buy" data-dn="${it.id}" ${own||S.pucks<it.cost?'disabled':''}>${own?'In the den':it.cost+' 🏒'}</button></div>`;}).join('');
+  $('shopDen').innerHTML=DEN.map(it=>{const own=(S.den||[]).includes(it.id);return `<div class="item ${own?'owned':''}"><div class="ico">${art(`shop/${it.id}.png`,ico(it))}</div><div><b>${it.t}</b><div class="d">${it.d}</div></div><button class="buy" data-dn="${it.id}" ${own||S.pucks<it.cost?'disabled':''}>${own?'In the den':it.cost+' 🪙'}</button></div>`;}).join('');
   $('shopDen').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const it=DEN.find(x=>x.id===b.dataset.dn);if(!it||(S.den||[]).includes(it.id)||!spendPucks(it.cost,'Den: '+it.t))return;S.den.push(it.id);petLog(`Got a ${it.t.toLowerCase()} for the den.`);save();confetti();sfx('ding');toast(`${S.pet?S.pet.name:'Your pet'} loves it! See the den on the Me tab.`);render();});
   $('shopRink').innerHTML=RINK.map(it=>{const own=S.rink.includes(it.id);
-    return `<div class="item ${own?'owned':''}"><div class="ico">${art(`shop/${it.id}.png`,ico(it))}</div><div><b>${it.t}</b><div class="d">${it.d}</div></div><button class="buy" data-rk="${it.id}" ${own||S.pucks<it.cost?'disabled':''}>${own?'Built':it.cost+' 🏒'}</button></div>`;}).join('');
+    return `<div class="item ${own?'owned':''}"><div class="ico">${art(`shop/${it.id}.png`,ico(it))}</div><div><b>${it.t}</b><div class="d">${it.d}</div></div><button class="buy" data-rk="${it.id}" ${own||S.pucks<it.cost?'disabled':''}>${own?'Built':it.cost+' 🪙'}</button></div>`;}).join('');
   $('shopRink').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const it=RINK.find(x=>x.id===b.dataset.rk);if(S.rink.includes(it.id)||!spendPucks(it.cost,'Rink: '+it.t))return;S.rink.push(it.id);save();confetti();toast(`${it.t} built! See it on the Me tab`);render();});
   let lastG='';$('shopThemes').innerHTML=THEMES.map(th=>{const own=S.themes.includes(th.id),on=S.theme===th.id;const head=th.g!==lastG?`<div class="theme-group">${th.g}</div>`:'';lastG=th.g;
-    return head+`<div class="item ${own?'owned':''} ${on?'equipped':''}"><div class="swatch" style="background:linear-gradient(135deg,${th.a},${th.b});display:grid;place-items:center;font-family:var(--display);font-size:.7rem;color:${th.s};text-shadow:0 1px 2px rgba(0,0,0,.5)">${th.ab}</div><div><b>${th.t}</b>${on?' <span class="chip unlocked">On</span>':''}</div><button class="buy" data-th="${th.id}" ${on||(!own&&S.pucks<th.cost)?'disabled':''}>${own?(on?'✓':'Use'):th.cost+' 🏒'}</button></div>`;}).join('');
+    return head+`<div class="item ${own?'owned':''} ${on?'equipped':''}"><div class="swatch" style="background:linear-gradient(135deg,${th.a},${th.b});display:grid;place-items:center;font-family:var(--display);font-size:.7rem;color:${th.s};text-shadow:0 1px 2px rgba(0,0,0,.5)">${th.ab}</div><div><b>${th.t}</b>${on?' <span class="chip unlocked">On</span>':''}</div><button class="buy" data-th="${th.id}" ${on||(!own&&S.pucks<th.cost)?'disabled':''}>${own?(on?'✓':'Use'):th.cost+' 🪙'}</button></div>`;}).join('');
   $('shopThemes').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const th=THEMES.find(x=>x.id===b.dataset.th);
     if(!S.themes.includes(th.id)){if(!spendPucks(th.cost,'Colours: '+th.t))return;S.themes.push(th.id);toast(`${th.t} unlocked`);}
     S.theme=th.id;save();render();});
@@ -1628,18 +1703,19 @@ function renderShop(){const t=today();const r=S.days[t]||{};
     if(it.id==='double'&&r.double){dis=true;note=' (active)';}
     if(it.id==='skip'&&r.skip){dis=true;note=' (active)';}
     if(it.id==='blind'){const n=boxPool().length+boxRare().length;if(!n){dis=true;note=' (all collected!)';}else note=` (${n} left to find)`;}
-    return `<div class="item"><div class="ico">${art(`shop/${it.id}.png`,ico(it))}</div><div><b>${it.t}</b>${note}<div class="d">${it.d}</div></div><button class="buy" data-id="${it.id}" ${dis?'disabled':''}>${it.cost} 🏒</button></div>`;}).join('');
+    return `<div class="item"><div class="ico">${art(`shop/${it.id}.png`,ico(it))}</div><div><b>${it.t}</b>${note}<div class="d">${it.d}</div></div><button class="buy" data-id="${it.id}" ${dis?'disabled':''}>${it.cost}  🪙</button></div>`;}).join('');
   $('shopItems').querySelectorAll('.buy').forEach(b=>b.onclick=()=>buy(b.dataset.id));renderCollect();
   const pr=S.rewards.filter(x=>x.type==='pucks');
-  $('shopRewards').innerHTML=pr.length?pr.map(x=>`<div class="item"><div class="ico">${ico({id:'gift'})}</div><div><b>${esc(x.text)}</b>${x.claimed?'<div class="d">Bought</div>':''}</div><button class="buy" data-r="${x.id}" ${x.claimed||S.pucks<x.value?'disabled':''}>${x.claimed?'✓':x.value+' 🏒'}</button></div>`).join(''):'<p class="help">Ask your coach to add rewards that cost pucks.</p>';
+  $('shopRewards').innerHTML=pr.length?pr.map(x=>`<div class="item"><div class="ico">${ico({id:'gift'})}</div><div><b>${esc(x.text)}</b>${x.claimed?'<div class="d">Bought</div>':''}</div><button class="buy" data-r="${x.id}" ${x.claimed||S.pucks<x.value?'disabled':''}>${x.claimed?'✓':x.value+' 🪙'}</button></div>`).join(''):'<p class="help">Ask your coach to add rewards that cost coins.</p>';
   $('shopRewards').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const x=S.rewards.find(y=>y.id===b.dataset.r);if(!x||x.claimed||!spendPucks(x.value,'Reward: '+x.text))return;x.claimed=true;save();confetti();toast('Bought! Show your coach');render();});}
 function buy(id){const it=SHOP.find(x=>x.id===id);if(!it||S.pucks<it.cost)return;const r=dayRec(today());
   if(id==='freeze'){if(S.freezes>=MAX_FREEZES)return;S.freezes++;}
   if(id==='double'){if(r.double)return;r.double=true;}
   if(id==='skip'){if(r.skip)return;const wasFull=isFull(today());r.skip=true;if(!spendPucks(it.cost,'Power-up: '+it.t)){r.skip=false;return;}if(!wasFull&&isFull(today()))onDayFull(r,today());save();grantQuests();checkBadges();toast(`Bought ${it.t}`);render();return;}
-  if(id==='mystery'){if(!spendPucks(it.cost,'Mystery puck'))return;const roll=Math.random();let msg;
-    if(roll<0.45){const n=2+Math.floor(Math.random()*6);addPucks(n,'Mystery puck prize');msg=`${n} pucks inside!`;}
-    else if(roll<0.85){const xp=[20,30,40,60][Math.floor(Math.random()*4)];r.extras=r.extras||[];r.extras.push({id:'other',t:'Mystery puck',stars:0,note:'',pucks:0,xp,at:Date.now()});msg=`+${xp} XP inside!`;}
+  if(id==='snacks'){if(!S.pet){toast('Get your pet first.');return;}if(!spendPucks(it.cost,'Snack pack'))return;earnSnacks(5);save();toast('+5 snacks');render();return;}
+  if(id==='mystery'){if(!spendPucks(it.cost,'Mystery box'))return;const roll=Math.random();let msg;
+    if(roll<0.45){const n=2+Math.floor(Math.random()*6);addPucks(n,'Mystery box prize');msg=`${n} coins inside!`;}
+    else if(roll<0.85){const xp=[20,30,40,60][Math.floor(Math.random()*4)];r.extras=r.extras||[];r.extras.push({id:'other',t:'Mystery box',stars:0,note:'',pucks:0,xp,at:Date.now()});msg=`+${xp} XP inside!`;}
     else{S.freezes=Math.min(MAX_FREEZES,S.freezes+1);msg='A streak freeze! Lucky.';}
     save();confetti();toast(msg);render();return;}
   if(id==='blind'){if(!boxPool().length&&!boxRare().length)return;if(!spendPucks(it.cost,'Blind box'))return;save();render();openBox({title:'BLIND BOX',sub:'Sealed. One surprise inside. Tap to tear it open.',art:BOX_ART,roll:()=>{const p=rollBox();S.boxes=(S.boxes||0)+1;return p;}});return;}
@@ -1654,12 +1730,12 @@ $('restStart').onclick=()=>{const u=$('restUntil').value;if(!u||u<today()){toast
 $('restEnd').onclick=()=>{if(!S.rest)return;S.rest.until=addDays(today(),-1);if(S.rest.until<S.rest.from)S.rest=null;showDrillsAnyway=false;$('restUntil').value='';$('restFrom').value='';save();render();toast('Rest mode ended. Welcome back!');};
 $('giveFreeze').onclick=()=>{S.freezes=Math.min(MAX_FREEZES,S.freezes+1);save();render();toast('Freeze added');};
 $('takeFreeze').onclick=()=>{if(S.freezes<=0){toast('She has no freezes');return;}S.freezes--;save();render();toast('Freeze removed');};
-$('givePucks').onclick=()=>{addPucks(5,'Parent gave pucks');save();render();toast('+5 pucks');};
+$('givePucks').onclick=()=>{addPucks(5,'Parent gave coins');save();render();toast('+5 coins');};
 
 /* ---------- progress report ---------- */
 function buildReport(){const t=today(),st=stats(),gs=gameStats();const L=[];
   L.push(`SCARLETT'S RINK · progress report · ${t}`);L.push(`Player: ${S.name}${S.profile.num?' #'+S.profile.num:''}${S.profile.team?' · '+S.profile.team:''}`);
-  L.push(`Level ${st.level} (${TITLES[st.level-1]}) · ${st.xp} XP · streak now ${st.streak}, best ${st.best} · freezes ${S.freezes} · pucks ${S.pucks}`);
+  L.push(`Level ${st.level} (${TITLES[st.level-1]}) · ${st.xp} XP · streak now ${st.streak}, best ${st.best} · freezes ${S.freezes} · coins ${S.pucks}`);
   L.push('');L.push('LAST 4 WEEKS (Mon-Sun)  █ full  ▒ partial  ❄ freeze  _ missed');
   const ws=weekStart();
   for(let w=3;w>=0;w--){const start=addDays(ws,-7*w);let full=0,part=0,miss=0,xp=0,row='';
@@ -1668,7 +1744,7 @@ function buildReport(){const t=today(),st=stats(),gs=gameStats();const L=[];
     L.push(`  ${start} ${row}  full ${full} · partial ${part} · missed ${miss} · ${xp} XP`);}
   L.push('');L.push('DRILLS (last 28 days: times done / possible)');
   const from=addDays(t,-27);
-  for(const c of CATS){for(const d of S.drills.filter(x=>x.cat===c.id)){let n=0;for(let i=0;i<28;i++){const k=addDays(from,i);if((S.days[k]||{done:[]}).done.includes(d.id))n++;}L.push(`  ${c.name.padEnd(13)} ${d.name}: ${n}/28`);}}
+  for(const c of cats()){for(const d of S.drills.filter(x=>x.cat===c.id)){let n=0;for(let i=0;i<28;i++){const k=addDays(from,i);if((S.days[k]||{done:[]}).done.includes(d.id))n++;}L.push(`  ${c.name.padEnd(13)} ${d.name}: ${n}/28`);}}
   L.push('');L.push('LIFETIME: '+`${st.fullDays} full days · ${st.cat.shoot} shots · ${st.cat.stick} stickhandling reps · ${st.catDays.fit} fitness days · ${S.badges.length}/${BADGES.length} badges`);
   L.push('');L.push(`GAMES: ${gs.games} played · ${gs.goals} G · ${gs.assists} A · ${gs.hit} targets hit`);
   for(const g of S.games.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8)){const r=g.result;L.push(`  ${g.date} vs ${g.opp||'?'}: `+(r?`${r.goals||0}G ${r.assists||0}A${g.targets.shots!=null?` ${r.shots||0} shots`:''} · targets ${g.hits} hit${g.effort?` · effort "${g.effort}" ${r.effortDone?'kept':'missed'}`:''}${g.pending?' · PENDING':''}`:`upcoming (targets ${Object.entries(g.targets).map(([k,v])=>k+' '+v).join(', ')||'none'}${g.effort?`, effort "${g.effort}"`:''})`));}
@@ -1676,7 +1752,7 @@ function buildReport(){const t=today(),st=stats(),gs=gameStats();const L=[];
   for(const g of S.goals.slice(-10)){const pr=goalProgress(g);L.push(`  [${g.done?'x':' '}] ${g.text} (${GOAL_LABEL[g.span]}${g.track!=='tick'?`, ${pr.cur}/${pr.tgt} ${TRACK_LABEL[g.track]||''}`:''}${g.done?', done '+g.doneOn:''})`);}
   if(!S.goals.length)L.push('  none yet');
   L.push('');L.push('EXTRAS FROM COACH (last 28 days):');let anyEx=false;
-  for(let i=27;i>=0;i--){const k=addDays(t,-i);for(const e of ((S.days[k]||{}).extras||[])){anyEx=true;L.push(`  ${k} ${e.t} ${'★'.repeat(e.stars)}${e.note?' · '+e.note:''} · +${e.pucks} pucks`);}}
+  for(let i=27;i>=0;i--){const k=addDays(t,-i);for(const e of ((S.days[k]||{}).extras||[])){anyEx=true;L.push(`  ${k} ${e.t} ${'★'.repeat(e.stars)}${e.note?' · '+e.note:''} · +${e.pucks} coins`);}}
   if(!anyEx)L.push('  none');
   L.push('');L.push('PUCK LEDGER (last 30):');for(const l of (S.ledger||[]).slice(-30))L.push(`  ${new Date(l.t).toISOString().slice(0,16).replace('T',' ')} ${l.d>0?'+':''}${l.d} ${l.r} [${l.dev||''}] bal ${l.b}`);
   if(S.rest&&S.rest.until>=t)L.push(`REST MODE until ${S.rest.until} (${S.rest.note||'no note'})`);L.push(`CHESTS opened: ${S.chests.length}`);L.push('');L.push(`SHOP: outfits ${S.owned.length}/${OUTFITS.length} · rink ${S.rink.length}/${RINK.length} · colours ${S.themes.length}/${THEMES.length} (wearing ${S.theme})`);
@@ -1733,15 +1809,15 @@ $('sndBtn').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem(SND_KEY,sound
 
 /* ---------- guided practice session ---------- */
 const PUCK_LINES={
-  start:["Lace up. Let's go.","Fresh ice. Show me something.","One drill at a time. Easy."],
+  start:["Ready? Let's go.","Show me something.","One habit at a time. Easy."],
   mid:["That's how we do it.","Hands are looking quick today.","Coach would nod at that one.","Snipe city.","Keep your head up, keep moving.","Nice. Next one's yours.","You're on fire. Literally, I hope not.","Smooth as fresh ice.","Three more and you own the day.","That one counted double in my book."],
   last:["Last one. Finish strong.","One left. Make it the best one."]
 };
 const sess={on:false,queue:[],i:0,timer:null,end:0,paused:true,left:0,count:0,xp0:0,pk0:0,done:0};
 function line(pool,seed){return pool[(seed+new Date().getDate())%pool.length];}
-function catOf(d){return CATS.find(c=>c.id===d.cat)||CATS[0];}
-function startSession(){const t=today(),r=S.days[t]||{done:[]};const q=[];for(const c of CATS)for(const d of S.drills)if(d.cat===c.id&&!r.done.includes(d.id))q.push(d);
-  if(!q.length){toast('All drills are done today!');return;}
+function catOf(d){return cats().find(c=>c.id===d.cat)||cats()[0];}
+function startSession(){const t=today(),r=S.days[t]||{done:[]};const q=[];for(const c of cats())for(const d of S.drills)if(d.cat===c.id&&!r.done.includes(d.id))q.push(d);
+  if(!q.length){toast('All habits are done today!');return;}
   Object.assign(sess,{on:true,queue:q,i:0,paused:true,count:0,xp0:totalXp(),pk0:Number(S.pucks)||0,done:0});
   $('session').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('in-overlay');sfx('tap');
   showSay('start',0,()=>showDrill());}
@@ -1770,7 +1846,7 @@ function completeDrill(d){clearInterval(sess.timer);const r=dayRec(today());if(!
   showSay(sess.i===sess.queue.length-1?'last':'mid',sess.i*7+sess.done,()=>showDrill());}
 function finishSession(){clearInterval(sess.timer);sessProgress();const xp=totalXp()-sess.xp0,pk=(Number(S.pucks)||0)-sess.pk0,st=stats(),full=isFull(today());
   $('sessBody').innerHTML=`<div class="sess-name pop">${full?'Practice complete!':'Nice work!'}</div><div class="help">${full?`Streak locked in. Day ${st.streak}.`:'Finish the rest later today to lock in the streak.'}</div>
-    <div class="sess-xp"><div class="card"><div class="eyebrow">XP earned</div><div class="big num" id="cuXp">0</div></div><div class="card"><div class="eyebrow">Pucks</div><div class="big num" id="cuPk">0</div></div></div>
+    <div class="sess-xp"><div class="card"><div class="eyebrow">XP earned</div><div class="big num" id="cuXp">0</div></div><div class="card"><div class="eyebrow">Coins</div><div class="big num" id="cuPk">0</div></div></div>
     <div class="sess-say"><svg viewBox="0 0 100 100" id="sessMascot" aria-hidden="true"></svg><div style="font-size:1.1rem;font-weight:500">${full?line(["Hat trick of effort! See you tomorrow.","That's a pro's day. Rest up.","Streak secured. You're a machine."],st.streak):line(["Good start. Come back for the rest.","Every rep counts. Nice one."],sess.done)}</div></div>`;
   drawMascot('excited',$('sessMascot'));
   $('sessFoot').innerHTML=`<button class="btn wide gold" id="sessClose">Back to my rink</button>`;$('sessClose').onclick=closeSession;
@@ -1780,7 +1856,7 @@ function countUp(el,to,ms){if(!el)return;const t0=performance.now();(function f(
 function closeSession(){clearInterval(sess.timer);sess.on=false;$('session').hidden=true;document.body.style.overflow='';document.body.classList.remove('in-overlay');render();if(pendingCelebrate)showCelebrate(pendingCelebrate);else if(S.chestPending)showChest();}
 $('startBtn').onclick=startSession;
 $('showDrillsBtn').onclick=()=>{showDrillsAnyway=!showDrillsAnyway;render();};
-$('sessQuit').onclick=()=>{if(sess.done||confirm('Quit practice? Drills you already finished still count.'))closeSession();};
+$('sessQuit').onclick=()=>{if(sess.done||confirm('Quit practice? Habits you already finished still count.'))closeSession();};
 
 /* ---------- streak milestone celebrations ---------- */
 const MILESTONES=[3,5,7,10,14,21,30,40,50,60,75,100,150,200,365];
@@ -1803,7 +1879,7 @@ function sharePicture(n){const th=THEMES.find(x=>x.id===S.theme)||THEMES[0];cons
   x.fillStyle='#fff';x.textAlign='center';x.font='bold 56px Caveat, Patrick Hand, cursive';x.fillText(`${S.name}'s Rink`.toUpperCase(),540,150);
   x.fillStyle='#ffc233';x.font='bold 360px Caveat, Patrick Hand, cursive';x.fillText(String(n),540,620);
   x.fillStyle='#fff';x.font='bold 84px Caveat, Patrick Hand, cursive';x.fillText('DAY STREAK',540,760);
-  x.font='500 40px Rubik, Arial, sans-serif';x.fillStyle='#dbeeff';const p=S.profile||{};x.fillText([p.num?'#'+p.num:'',p.pos||'',p.team||''].filter(Boolean).join(' · ')||'Daily hockey drills',540,850);
+  x.font='500 40px Rubik, Arial, sans-serif';x.fillStyle='#dbeeff';const p=S.profile||{};x.fillText([p.num?'#'+p.num:'',p.pos||'',p.team||''].filter(Boolean).join(' · ')||'Daily hockey habits',540,850);
   x.fillText(new Date().toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}),540,920);
   x.fillStyle='#1a1a1a';x.beginPath();x.ellipse(540,1010,70,24,0,0,Math.PI*2);x.fill();x.fillStyle='#333';x.beginPath();x.ellipse(540,996,70,24,0,0,Math.PI*2);x.fill();
   c.toBlob(async b=>{const file=new File([b],`streak-${n}.png`,{type:'image/png'});
@@ -1811,20 +1887,20 @@ function sharePicture(n){const th=THEMES.find(x=>x.id===S.theme)||THEMES[0];cons
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file.name;a.target='_blank';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('Picture saved');},'image/png');}
 
 /* ---------- treasure chests ---------- */
-function boxPool(){return [...OUTFITS.filter(o=>!o.rare&&!S.owned.includes(o.id)).map(o=>({kind:'outfit',o})),...RINK.filter(r=>!S.rink.includes(r.id)).map(o=>({kind:'rink',o}))];}
-function boxRare(){return OUTFITS.filter(o=>o.rare&&!S.owned.includes(o.id)).map(o=>({kind:'outfit',o}));}
-function winItem(x){if(x.kind==='outfit'){S.owned.push(x.o.id);if(!S.equip.includes(x.o.id))S.equip.push(x.o.id);}else S.rink.push(x.o.id);
-  return {html:`<div class="ico">${ico(x.o)}</div>${esc(x.o.t)}`,sub:x.o.rare?'RARE! You can\'t buy this one. It\'s on already.':x.kind==='outfit'?'New outfit. It\'s on already.':'New rink upgrade. Go see it on the Me tab.'};}
+function boxPool(){if(!S.hockey)return [...SUPPLIES.filter(o=>!o.rare&&!S.supplies.includes(o.id)).map(o=>({kind:'supply',o})),...DEN.filter(d=>!(S.den||[]).includes(d.id)).map(o=>({kind:'den',o}))];return [...OUTFITS.filter(o=>!o.rare&&!S.owned.includes(o.id)).map(o=>({kind:'outfit',o})),...RINK.filter(r=>!S.rink.includes(r.id)).map(o=>({kind:'rink',o}))];}
+function boxRare(){if(!S.hockey)return SUPPLIES.filter(o=>o.rare&&!S.supplies.includes(o.id)).map(o=>({kind:'supply',o}));return OUTFITS.filter(o=>o.rare&&!S.owned.includes(o.id)).map(o=>({kind:'outfit',o}));}
+function winItem(x){if(x.kind==='outfit'){S.owned.push(x.o.id);if(!S.equip.includes(x.o.id))S.equip.push(x.o.id);}else if(x.kind==='supply'){S.supplies.push(x.o.id);if(x.o.kind==='wear'){S.wear.push(x.o.id);if(S.wear.length>3)S.wear.shift();}if(S.pet)petLog(`Found a ${x.o.t.toLowerCase()} in a blind box!`);}else if(x.kind==='den'){S.den=S.den||[];S.den.push(x.o.id);if(S.pet)petLog(`Found a ${x.o.t.toLowerCase()} for the den!`);}else S.rink.push(x.o.id);
+  return {html:`<div class="ico">${ico(x.o)}</div>${esc(x.o.t)}`,sub:x.o.rare?(x.kind==='supply'?'RARE! You can\'t buy this one. Your puppy is wearing it.':'RARE! You can\'t buy this one. It\'s on already.'):x.kind==='outfit'?'New outfit. It\'s on already.':x.kind==='supply'?(x.o.kind==='toy'?'New toy. It\'s in the den.':'New outfit. Your puppy is wearing it.'):x.kind==='den'?'New thing for the den. Go see it on the Me tab.':'New rink upgrade. Go see it on the Me tab.'};}
 function rollBox(){const rare=boxRare(),pool=boxPool();if(rare.length&&Math.random()<.1)return winItem(rare[Math.floor(Math.random()*rare.length)]);
-  if(pool.length)return winItem(pool[Math.floor(Math.random()*pool.length)]);if(rare.length)return winItem(rare[0]);const n=20;addPucks(n,'Blind box');return {html:'🏒 '+n+' pucks',sub:'You own everything already, so the box paid out in pucks.'};}
-function renderCollect(){const el=$('collect');if(!el)return;const all=[...OUTFITS.map(o=>({o,got:S.owned.includes(o.id)})),...RINK.map(o=>({o,got:S.rink.includes(o.id)}))];
+  if(pool.length)return winItem(pool[Math.floor(Math.random()*pool.length)]);if(rare.length)return winItem(rare[0]);const n=20;addPucks(n,'Blind box');return {html:'🪙 '+n+' coins',sub:'You own everything already, so the box paid out in coins.'};}
+function renderCollect(){const el=$('collect');if(!el)return;const all=S.hockey?[...OUTFITS.map(o=>({o,got:S.owned.includes(o.id)})),...RINK.map(o=>({o,got:S.rink.includes(o.id)}))]:[...SUPPLIES.map(o=>({o,got:S.supplies.includes(o.id)})),...DEN.map(o=>({o,got:(S.den||[]).includes(o.id)}))];
   el.innerHTML=all.map(x=>`<div class="c ${x.got?'got':'no'} ${x.o.rare?'rare':''}" title="${x.got?esc(x.o.t):x.o.rare?'Rare: ???':'???'}">${ico(x.o)}</div>`).join('');
   $('collectCount').textContent=`${all.filter(x=>x.got).length} of ${all.length} collected`;}
 function rollPrize(){const rare=OUTFITS.filter(o=>o.rare&&!S.owned.includes(o.id));const r=Math.random();
   if(rare.length&&r<.25){return winItem({kind:'outfit',o:rare[Math.floor(Math.random()*rare.length)]});}
   if(S.freezes<MAX_FREEZES&&r<.45){S.freezes++;return {t:'❄️ Streak freeze!',sub:'Saved for a sick or busy day.'};}
-  if(r<.65){const tm=addDays(today(),1);dayRec(tm).double=true;return {t:'⚡ Double XP tomorrow!',sub:'Every drill tomorrow pays twice the XP.'};}
-  const n=8+Math.floor(Math.random()*8);addPucks(n,'Treasure chest');return {t:`🏒 ${n} pucks!`,sub:'Straight into your bank.'};}
+  if(r<.65){const tm=addDays(today(),1);dayRec(tm).double=true;return {t:'⚡ Double XP tomorrow!',sub:'Every habit tomorrow pays twice the XP.'};}
+  const n=8+Math.floor(Math.random()*8);addPucks(n,'Treasure chest');return {t:`🪙 ${n} coins!`,sub:'Straight into your bank.'};}
 const CHEST_ART=`<g filter="url(#pencil)">${pk('M30 96h140v80H30z',{f:H.y,w:2.5})+pk('M30 110h140M70 96v80M130 96v80',{w:1.6})+pk('M92 96h16v30H92z',{f:H.k,w:2})}<g class="lid">${pk('M30 96V70q0-24 24-24h92q24 0 24 24v26z',{f:H.y,w:2.5})+pk('M30 86h140M70 46v50M130 46v50',{w:1.6})+pk('M92 78h16v22H92z',{f:H.k,w:2})}</g></g>`;
 const BOX_ART=`<g filter="url(#pencil)">${pk('M30 90h140v86H30z',{f:H.y,w:2.5})+pk('M100 90v86',{w:1.6})+pk('M30 90l20-24h140l-20 24',{f:H.y,w:2.5})+pk('M170 90l20-24v86l-20 24')+ptxt(66,146,'?',{s:46,c:PEN.red})+ptxt(134,146,'?',{s:46,c:PEN.blu})}<g class="lid">${pk('M30 90l20-24h140l-20 24z',{f:H.y,w:2.5})+pk('M60 78h80',{c:PEN.red,w:6})}</g></g>`;
 function openBox(o){const box=$('chestBox');box.innerHTML=o.art;const kind=o.art===CHEST_ART?'chest':o.art===BOX_ART?'blindbox':'egg';const cp=$('chestPic');cp.hidden=true;cp.onload=()=>{cp.hidden=false;};cp.onerror=()=>{cp.hidden=true;};cp.src=ART+'ui/'+kind+'.png';box.classList.remove('open');box.classList.add('shake');$('chestPrize').textContent='';$('chestClose').hidden=true;
@@ -1839,7 +1915,7 @@ function showChest(){const fd=S.chestPending;if(!fd)return;openBox({title:'TREAS
 /* ---------- the puck talks ---------- */
 const TALK=[
   ()=>'A hockey puck is frozen before NHL games so it slides instead of bouncing. I prefer room temperature, thanks.',
-  ()=>'The first hockey pucks were made from frozen cow dung. Be glad I\'m rubber.',
+  ()=>'The first hockey coins were made from frozen cow dung. Be glad I\'m rubber.',
   ()=>'A slap shot can go over 100 miles an hour. Please aim at the net, not me. Fine, at me.',
   ()=>'Zambonis are named after Frank Zamboni, who invented them in 1949. Hero.',
   ()=>'Why did the hockey player bring string to the game? To tie it up.',
@@ -1848,7 +1924,7 @@ const TALK=[
   ()=>'Marie-Philip Poulin scored the gold-medal goal in three different Olympics. Clutch gene.',
   ()=>'Sarah Nurse is from Hamilton, Ontario. Rep hockey kids are from everywhere.',
   ()=>'Wayne Gretzky had 1,963 assists. Passing counts too, you know.',
-  ()=>'The NHL uses about 50,000 pucks a season. I\'m one of a kind though.',
+  ()=>'The NHL uses about 50,000 coins a season. I\'m one of a kind though.',
   ()=>'An official puck is 1 inch thick, 3 inches wide and weighs 6 ounces. Fun size.',
   ()=>'The fastest skaters hit about 40 km/h. Sprint lunges, that\'s why.',
   ()=>'Why is a hockey rink the cleanest place in sports? There\'s a Zamboni.',
@@ -1856,13 +1932,13 @@ const TALK=[
   ()=>'Toe drags look cool because they move the defender\'s stick, not just yours.',
   ()=>'Keep your head up when you stickhandle. The puck stays put. I promise.',
   ()=>'Snap shots are quick because the puck leaves early. Goalies hate that.',
-  ()=>'A backhand that lifts is the hardest shot for goalies to read. Keep drilling it.',
+  ()=>'A backhand that lifts is the hardest shot for goalies to read. Keep working it.',
   ()=>'Wrist shots: weight transfer first, then flick. Legs score goals.',
   ()=>'Hat trick comes from a Toronto hat shop that gave a free hat for three goals in 1946.',
   ()=>'The Stanley Cup was bought in 1892 for about 50 dollars. It has been dropped in pools. Many times.',
   ()=>'Players\' names are spelled wrong on the Stanley Cup at least ten times. Check your jersey.',
   ()=>'The PWHL started in 2024 and sold out arenas in its first season. Your era.',
-  ()=>'Ankle drills make your edges sharper. Sharper edges, faster turns, more breakaways.',
+  ()=>'Ankle habits make your edges sharper. Sharper edges, faster turns, more breakaways.',
   ()=>'Why did the puck go to school? To get a little more polished.',
   ()=>'Goalies are the only players who get a drink break from the bench. Not jealous.',
   ()=>'Most goals are scored from inside 15 feet. Get to the net.',
@@ -1871,29 +1947,29 @@ const TALK=[
   ()=>'A 100-rep day sounds like a lot. It\'s about 3 minutes. Snack after.',
   ()=>'Hockey sticks used to be one piece of wood. Now they\'re carbon fibre and cost like a bike.',
   ()=>'What\'s a puck\'s favourite music? Anything with a good drop.',
-  ()=>'Coaches notice the kid who does the boring drills. Be that kid.',
+  ()=>'Coaches notice the kid who does the boring habits. Be that kid.',
   ()=>'Dressing-room rule: the pre-game playlist is sacred. So is stretching.',
   ()=>'The Montreal Canadiens have won the Cup 24 times. The Leafs are still hopeful.',
   ()=>'The NHL\'s longest game went into a sixth overtime in 1936. The players were very tired. So was the puck.',
   ()=>'Lunges hurt today so skating is easy tomorrow. That\'s the deal.',
-  ()=>'Connor McDavid does stickhandling drills every single day. Every. Single. Day.',
+  ()=>'Connor McDavid does stickhandling habits every single day. Every. Single. Day.',
   ()=>'Pro tip from a puck: the net is bigger than it looks. Shoot more.',
   st=>st.streak>=7?`${st.streak} days in a row. Even the Zamboni driver is impressed.`:'Seven days in a row earns a streak freeze. Just saying.',
   st=>st.streak===0?'Streak is at zero. Zero is just one before one.':`Day ${st.streak}. Don\'t make me start over.`,
-  st=>`You\'ve done ${st.totalDone} drills in this app. That\'s a lot of pucks I\'ve been hit by.`,
+  st=>`You\'ve done ${st.totalDone} habits in this app. That\'s a lot of coins I\'ve been hit by.`,
   st=>`${st.cat.shoot} shots logged. Each one scared a goalie somewhere.`,
   st=>`Level ${st.level}, ${TITLES[st.level-1]||'GOAT'}. Next one is ${LEVELS[st.level]?LEVELS[st.level]-st.xp:'far'} XP away.`,
   st=>st.best>st.streak?`Your best streak is ${st.best}. Beat it. I dare you.`:`This is your best streak ever. Keep it.`,
   st=>`${st.fullDays} full days. ${5-(st.fullDays%5)} more until the next treasure chest.`,
-  ()=>`${S.pucks} pucks in the bank. Spend wisely. Or don\'t. I\'m a puck.`,
-  ()=>S.profile.hero?`${S.profile.hero} also had to do boring drills once.`:'Put your favourite player on the Me tab and I\'ll tell you a secret.',
+  ()=>`${S.pucks} coins in the bank. Spend wisely. Or don\'t. I\'m a puck.`,
+  ()=>S.profile.hero?`${S.profile.hero} also had to do boring habits once.`:'Put your favourite player on the Me tab and I\'ll tell you a secret.',
   ()=>S.profile.num?`Number ${S.profile.num}. One day that\'s a banner in the rafters.`:'No jersey number yet? Pick one on the Me tab. Nobody picks 99 though.'
 ];
 const TALK_KEY='scarletts-rink-talk';
 $('tripOpen').onclick=openTrip;document.querySelectorAll('.play').forEach(b=>b.onclick=()=>playPet(b.dataset.p));
 $('petRename').onclick=()=>{const n=prompt('Name your pet',S.pet?S.pet.name:'');if(n&&n.trim()){S.pet.name=n.trim().slice(0,16);save();render();}};
 const EGG_ART=`<g filter="url(#pencil)">${pk('M100 40c34 0 56 40 56 78s-22 58-56 58-56-20-56-58 22-78 56-78z',{f:H.k,w:2.5})+pk('M72 100l10 10 8-12 10 12 10-14 10 12 8-10',{c:PEN.blu,w:2})+pc(80,70,4,{f:H.b,w:1})+pc(120,88,5,{f:H.b,w:1})+pc(96,150,4,{f:H.b,w:1})}<g class="lid">${pk('M46 110q54-20 108 0',{c:PEN.red,w:0})}</g></g>`;
-$('hatchBtn').onclick=()=>{const sp=pickSp,nm=$('petNameIn').value.trim();openBox({title:'A NEW TEAMMATE',sub:'Tap the box!',art:BOX_ART,roll:()=>{hatchPet(sp,nm);return {html:`<div class="ico">${petSvg()}</div>${esc(S.pet.name)}!`,sub:'Yours to raise. Feed it snacks from your drills and watch it grow up.'};}});};
+$('hatchBtn').onclick=()=>{const sp=pickSp,nm=$('petNameIn').value.trim();openBox({title:S.hockey?'A NEW TEAMMATE':'A NEW FRIEND',sub:'Tap the box!',art:BOX_ART,roll:()=>{hatchPet(sp,nm);return {html:`<div class="ico">${petSvg()}</div>${esc(S.pet.name)}!`,sub:'Yours to raise. Feed it snacks from your habits and watch it grow up.'};}});};
 function puckTalk(){let i=0;try{i=Number(localStorage.getItem(TALK_KEY)||0);}catch(e){}const st=stats();const sl=S.pet&&PET_TALK[S.pet.species];const line=(sl&&i%2)?sl[Math.floor(i/2)%sl.length]:TALK[i%TALK.length](st);try{localStorage.setItem(TALK_KEY,String((i+1)%TALK.length));}catch(e){}
   const m=$('mascot');m.classList.remove('bounce');void m.offsetWidth;m.classList.add('bounce');sfx('tap');buzz(8);$('say').textContent=line;}
 $('mascot').classList.add('talk');$('mascot').setAttribute('role','button');$('mascot').setAttribute('aria-label','Tap the puck');$('mascot').removeAttribute('aria-hidden');$('mascot').onclick=puckTalk;
