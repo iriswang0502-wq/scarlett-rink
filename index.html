@@ -1045,6 +1045,7 @@ function load(fromRemote){
   if(!fromRemote){try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);}}catch(e){}}
   if(!S||!S.drills){S={name:'Scarlett',hockey:false,cats:structuredClone(GENERIC_CATS),drills:structuredClone(DEFAULT_HABITS),rewards:structuredClone(DEFAULT_REWARDS),days:{},freezes:0,settled:null,badges:[]};}
   if(S.hockey===undefined)S.hockey=S.drills.some(d=>['stick','shoot','fit'].includes(d.cat));if(!S.cats)S.cats=structuredClone(S.hockey?CATS:GENERIC_CATS);if(!S.title)S.title=S.hockey?`${S.name}'s Rink`:`${S.name}'s Puppy`;
+  if(!S.gen1){S.gen1=1;S.hockey=false;if(S.title===`${S.name}'s Rink`)S.title=`${S.name}'s Puppy`;}
   if(S.pucks==null||!isFinite(Number(S.pucks)))S.pucks=0;S.pucks=Math.max(0,Math.round(Number(S.pucks)));if(S.freezeAt==null)S.freezeAt=0;if(!S.ledger)S.ledger=[];
   if(!S.profile)S.profile={num:'',pos:'Forward',team:'',motto:'',hero:''};
   if(!S.goals)S.goals=[];S.goals.forEach(g=>{if(!g.track)g.track='tick';if(!g.created)g.created=today();});
