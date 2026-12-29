@@ -1046,6 +1046,7 @@ function load(fromRemote){
   if(!S||!S.drills){S={name:'Scarlett',hockey:false,cats:structuredClone(GENERIC_CATS),drills:structuredClone(DEFAULT_HABITS),rewards:structuredClone(DEFAULT_REWARDS),days:{},freezes:0,settled:null,badges:[]};}
   if(S.hockey===undefined)S.hockey=S.drills.some(d=>['stick','shoot','fit'].includes(d.cat));if(!S.cats)S.cats=structuredClone(S.hockey?CATS:GENERIC_CATS);if(!S.title)S.title=S.hockey?`${S.name}'s Rink`:`${S.name}'s Puppy`;
   if(!S.gen1){S.gen1=1;S.hockey=false;if(S.title===`${S.name}'s Rink`)S.title=`${S.name}'s Puppy`;}
+  if(!S.gen2){S.gen2=1;if(S.drills.some(d=>['stick','shoot','fit'].includes(d.cat))){S.drillsOld=S.drills;S.drills=structuredClone(DEFAULT_HABITS);S.cats=structuredClone(GENERIC_CATS);}}
   if(S.pucks==null||!isFinite(Number(S.pucks)))S.pucks=0;S.pucks=Math.max(0,Math.round(Number(S.pucks)));if(S.freezeAt==null)S.freezeAt=0;if(!S.ledger)S.ledger=[];
   if(!S.profile)S.profile={num:'',pos:'Forward',team:'',motto:'',hero:''};
   if(!S.goals)S.goals=[];S.goals.forEach(g=>{if(!g.track)g.track='tick';if(!g.created)g.created=today();});
@@ -1095,7 +1096,7 @@ function weekStart(){const d=new Date();const dow=(d.getDay()+6)%7;d.setDate(d.g
 function weekFull(){const ws=weekStart();let n=0;for(let i=0;i<7;i++){if(isFull(addDays(ws,i)))n++;}return n;}
 
 /* ---------- stats ---------- */
-function dayXp(k){const r=S.days[k];if(!r)return 0;let x=0;for(const id of r.done){const d=S.drills.find(d=>d.id===id);x+=d?d.pts:15;}if(r.double)x*=2;for(const e of (r.extras||[]))x+=e.xp;return x;}
+function dayXp(k){const r=S.days[k];if(!r)return 0;let x=0;for(const id of r.done){const d=S.drills.find(d=>d.id===id)||(S.drillsOld||[]).find(d=>d.id===id);x+=d?d.pts:15;}if(r.double)x*=2;for(const e of (r.extras||[]))x+=e.xp;return x;}
 function totalXp(){let x=0;for(const k in S.days)x+=dayXp(k);return x;}
 function dayInfo(k){const r=S.days[k]||{done:[]};const catFull={},seen={};let shots=0;
   for(const c of cats()){const ds=S.drills.filter(d=>d.cat===c.id);catFull[c.id]=ds.length>0&&ds.every(d=>r.done.includes(d.id));}
