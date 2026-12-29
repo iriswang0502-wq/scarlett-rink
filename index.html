@@ -362,7 +362,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;p
 @keyframes slide{0%{transform:translateX(0)}30%{transform:translateX(34px) rotate(8deg)}60%{transform:translateX(-10px) rotate(-6deg)}100%{transform:translateX(0)}}
 .mascot.nap .eyes{animation:none;transform:scaleY(.08)}
 .denwrap{position:relative}.denwrap.haspic .denpetsvg{display:none}.denwrap .densay{position:absolute;left:50%;top:8%;transform:translateX(-50%);background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 12px;font-family:var(--display);font-weight:600;max-width:80%;text-align:center;box-shadow:0 3px 0 var(--soft)}.denwrap .densay:empty{display:none}
-.denact{display:grid;gap:8px;margin-top:10px}.denact .foods,.denact .actrow{justify-content:center}.denwrap svg{width:100%;height:auto;display:block;border-radius:18px}.denpet{position:absolute;left:50%;bottom:4%;width:34%;transform:translateX(-50%);filter:drop-shadow(0 6px 0 rgba(91,70,54,.12))}
+.denact{display:grid;gap:10px;margin-top:10px}.denstats{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 12px}.denstats .bars{margin-top:6px}.caresec{background:var(--soft2,#fff6f0);border-radius:18px;padding:8px 10px}.caret{font-family:var(--display);font-weight:600;margin-bottom:6px}.caret small{font-weight:400;color:var(--muted);margin-left:6px}.actrow .shoplink{border-style:dashed;opacity:.8}.denact .foods,.denact .actrow{justify-content:center}.denwrap svg{width:100%;height:auto;display:block;border-radius:18px}.denpet{position:absolute;left:50%;bottom:4%;width:34%;transform:translateX(-50%);filter:drop-shadow(0 6px 0 rgba(91,70,54,.12))}
 .diaryhead{display:flex;gap:12px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:6px 0 10px}
 .diaryhead span{background:var(--surface-2);border-radius:999px;padding:3px 10px}
 @media (max-width:480px){.picks{grid-template-columns:repeat(3,1fr)}}
@@ -499,7 +499,19 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
       <svg id="rink" viewBox="0 0 400 220" aria-label="My rink" style="margin-top:8px"></svg>
       <p class="help" id="rinkHint">Your pet skates here wearing whatever you bought. Add upgrades from the Shop to build your dream rink.</p>
     </div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="denTitle">Pet's den</h2><span class="help" id="denCount"></span></div><div class="denwrap"><svg id="den" viewBox="0 0 400 220" role="img" aria-label="Your pet's room"></svg><img id="denPet" class="denpet" alt="" hidden><div class="densay" id="denSay"></div></div><div class="denact" id="denAct" hidden><div class="help" style="text-align:center" id="denHint"></div><div class="foods" id="denFood"></div><div class="actrow" id="denPlay"></div></div><p class="help" style="margin:8px 0 0">Your pet's own room. Buy things for it in the Shop.</p><button class="btn" id="denUp" style="margin-top:10px" hidden></button></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="denTitle">Pet's den</h2><span class="help" id="denCount"></span></div><div class="denwrap"><svg id="den" viewBox="0 0 400 220" role="img" aria-label="Your pet's room"></svg><img id="denPet" class="denpet" alt="" hidden><div class="densay" id="denSay"></div></div><div class="denact" id="denAct" hidden>
+          <div class="denstats"><div class="pname2"><b id="denName"></b><span class="health" id="denHealth"></span></div>
+            <div class="bars">
+              <div class="bar"><span>🌱</span><div class="track"><i id="dGrow"></i></div><small id="dGrowText"></small></div>
+              <div class="bar"><span>🍽️</span><div class="track"><i id="dTummy"></i></div><small>tummy</small></div>
+              <div class="bar"><span>🫧</span><div class="track"><i id="dClean"></i></div><small>clean</small></div>
+              <div class="bar"><span>😊</span><div class="track"><i id="dHappy"></i></div><small>happy</small></div>
+            </div></div>
+          <div class="help" style="text-align:center" id="denHint"></div>
+          <div class="caresec"><div class="caret">🍽️ Feed <small id="denFoodN"></small></div><div class="foods" id="denFood"></div></div>
+          <div class="caresec"><div class="caret">🛁 Wash <small id="denWashN"></small></div><div class="actrow" id="denWash"></div></div>
+          <div class="caresec"><div class="caret">🎾 Play <small id="denPlayN"></small></div><div class="actrow" id="denPlay"></div></div>
+        </div><p class="help" style="margin:8px 0 0">Your pet's own room. Buy things for it in the Shop.</p><button class="btn" id="denUp" style="margin-top:10px" hidden></button></div>
     <div class="card" id="diaryCard" hidden><h2>Diary</h2><div class="diaryhead" id="diaryHead"></div><div class="log" id="diary"></div></div>
     <div class="pstats">
       <div class="card"><div class="eyebrow">Level</div><div class="big num" id="pLevel">1</div></div>
@@ -1469,11 +1481,14 @@ function groomPet(kind){if(!S.pet)return;const t=today();const st=petStats();S.p
   else{st.clean=Math.min(100,st.clean+15);st.happy=Math.min(100,st.happy+6);petReact('spin','Sparkly teeth!');}
   addHearts(1);save();sfx('tap');buzz(8);renderPet();}
 function bubbles(){const h=$('heroBox');if(!h)return;for(let i=0;i<6;i++){const e=document.createElement('span');e.className='heart';e.textContent='🫧';e.style.left=(15+Math.random()*50)+'%';e.style.animationDelay=(i*90)+'ms';h.appendChild(e);setTimeout(()=>e.remove(),1600);}}
-function playPet(kind){if(!S.pet)return;if(kind==='wash')return washPet();if(kind==='brush'||kind==='teeth')return groomPet(kind);const t=today();const st=petStats();S.pet.playOn=S.pet.playOn||{};const n=S.pet.playOn[t]||0;const sp=S.pet.species;
-  const lines={pat:(PET_TALK[sp]||PET_TALK.cheetah)[0],play:['Fetch! Got it!','One-timer! Top shelf!','Again! Again!'][n%3],nap:'Zzz… five more minutes…'};
+const TOY_LINES={ball:['Fetch! Got it!','Bouncy bouncy!','Again! Again!'],puck:['Slide! Chase! Chomp!','Puck face-off, I win!','Where did it go? Under the sofa.'],rope:['Tug! Grrr! Tug!','I am NOT letting go.','Rope wins. Rematch?'],duck:['Squeak squeak squeak!','SQUEAK!','The duck is mine.'],frisbee:['Biiig jump! Caught it!','Frisbee flies, puppy flies.','One more throw!'],bubbles:['Pop! Pop! Pop!','So many bubbles!','Caught one on my nose.'],teddy:['Teddy and me, best buds.','Teddy got a cuddle.','Teddy says hi.']};
+function playPet(kind,toy){if(!S.pet)return;if(kind==='wash')return washPet();if(kind==='brush'||kind==='teeth')return groomPet(kind);const t=today();const st=petStats();S.pet.playOn=S.pet.playOn||{};const n=S.pet.playOn[t]||0;const sp=S.pet.species;
+  if(kind==='play'){const owned=SUPPLIES.filter(o=>o.kind==='toy'&&(S.supplies||[]).includes(o.id));if(!owned.length){petReact('bounce','No toys yet. The shop has a tennis ball!');toast('Buy a toy in the Shop to play.');return;}if(!toy||!owned.some(o=>o.id===toy))toy=owned[n%owned.length].id;}
+  const lines={pat:(PET_TALK[sp]||PET_TALK.cheetah)[0],play:(TOY_LINES[toy]||TOY_LINES.ball)[n%3],nap:'Zzz… five more minutes…'};
   if(kind==='nap'){petReact('nap',lines.nap);st.happy=Math.min(100,st.happy+4);}else{petReact(kind==='pat'?'pat':'slide',lines[kind]);st.happy=Math.min(100,st.happy+(kind==='play'?18:8));}
   sfx('tap');buzz(8);
   if(n<3){S.pet.playOn[t]=n+1;addHearts(1);}else if(kind!=='nap')toast('Enough play for today. Feed me or do a habit!');
+  if(kind==='play'&&toy){S.pet.toyUse=S.pet.toyUse||{};S.pet.toyUse[toy]=(S.pet.toyUse[toy]||0)+1;}
   save();renderPet();}
 function syncMood(){const m=$('mascot');if(!m||!S.pet||!S.pet.species)return;const want=petHealth()<35?'worried':(S.pet.st.tummy<30&&new Date().getHours()>=12?'sleepy':'happy');if(m.dataset.mood!==want&&m.dataset.mood!=='excited')drawMascot(want);}
 function bar(id,v){const el=$(id);if(!el)return;el.style.width=Math.max(0,Math.min(100,v))+'%';el.className=v<30?'low':v<60?'mid':'';}
@@ -1486,10 +1501,18 @@ function renderPet(){const p=S.pet;$('eggCard').hidden=!!p;if(!p&&!$('picks').ch
   syncMood();$('snackCount').textContent=`${p.snacks||0} snack${p.snacks===1?'':'s'}`;
   const fav=FAV[p.species];$('foodRow').innerHTML=FOODS.map(f=>{const have=f.pantry?(pantry()[f.id]||0):null;const dis=f.pantry?!(have>0):(p.snacks||0)<f.cost;return `<button class="food ${f.id===fav?'fav':''} ${f.pantry&&!have?'empty':''}" data-f="${f.id}" ${dis?'disabled':''} title="${f.t}"><span class="fi">${f.ico}</span><span class="fc">${f.pantry?('×'+have):f.cost+'🍪'}</span>${f.id===fav?'<span class="favtag">fav</span>':''}</button>`;}).join('');
   $('foodRow').querySelectorAll('.food').forEach(b=>b.onclick=()=>feedPet(b.dataset.f));
-  if($('denAct')){$('denAct').hidden=false;$('denFood').innerHTML=$('foodRow').innerHTML;$('denFood').querySelectorAll('.food').forEach(b=>b.onclick=()=>feedPet(b.dataset.f));
-    const acts=[['wash','🛁 Wash ×'+(careKit().shampoo||0)],['play','🎾 Play'],['pat','🤍 Pat'],['nap','💤 Nap']];if(careKit().brush)acts.push(['brush','🪮 Brush']);if(careKit().toothbrush)acts.push(['teeth','🪥 Teeth']);
-    $('denPlay').innerHTML=acts.map(([k,l])=>`<button class="play" data-p="${k}">${l}</button>`).join('');$('denPlay').querySelectorAll('.play').forEach(b=>b.onclick=()=>playPet(b.dataset.p));
-    const st2=petStats();$('denHint').textContent=st2.tummy<40?`${p.name} is hungry. Tap a food to feed.`:st2.clean<40?`${p.name} needs a bath.`:st2.happy<40?`${p.name} wants to play.`:`Tap ${p.name} to say hi, or pick a food to feed.`;}
+  if($('denAct')){$('denAct').hidden=false;const st2=petStats();const sgx=petStage(),nx=STAGES[sgx+1];
+    $('denName').textContent=p.name;$('denHealth').textContent='❤️ '+petHealth()+'%';bar('dGrow',nx?Math.round(((p.g||0)-STAGES[sgx][1])/(nx[1]-STAGES[sgx][1])*100):100);bar('dTummy',st2.tummy);bar('dClean',st2.clean);bar('dHappy',st2.happy);$('dGrowText').textContent=nx?`${Math.max(0,nx[1]-(p.g||0))} meals to ${nx[0]}`:'Legend';
+    const toShop=(l)=>`<button class="play shoplink" data-shop="1">🛒 ${l}</button>`;
+    const pf=FOODS.filter(f=>f.pantry&&(pantry()[f.id]||0)>0),sf=FOODS.filter(f=>!f.pantry);
+    $('denFood').innerHTML=[...sf,...pf].map(f=>{const have=f.pantry?pantry()[f.id]:null;const dis=f.pantry?false:(p.snacks||0)<f.cost;return `<button class="food ${f.id===fav?'fav':''}" data-f="${f.id}" ${dis?'disabled':''} title="${f.t}"><span class="fi">${f.ico}</span><span class="fc">${f.pantry?('×'+have):f.cost+'🍪'}</span></button>`;}).join('')+(pf.length?'':toShop('Buy dinner'));
+    $('denFoodN').textContent=pf.length?`${pf.reduce((a,f)=>a+pantry()[f.id],0)} meals in the pantry · ${p.snacks||0} snacks`:`pantry empty · ${p.snacks||0} snacks`;
+    const sh=careKit().shampoo||0;const w=[];if(sh>0)w.push(`<button class="play" data-p="wash">🛁 Bath ×${sh}</button>`);else w.push(toShop('Buy shampoo'));if(careKit().brush)w.push('<button class="play" data-p="brush">🪮 Brush</button>');if(careKit().toothbrush)w.push('<button class="play" data-p="teeth">🪥 Teeth</button>');
+    $('denWash').innerHTML=w.join('');$('denWashN').textContent=sh>0?`${sh} bath${sh>1?'s':''} of shampoo`:'no shampoo';
+    const toys=SUPPLIES.filter(o=>o.kind==='toy'&&(S.supplies||[]).includes(o.id));const pl=toys.map(o=>`<button class="play" data-p="play" data-toy="${o.id}">${o.ico} ${o.t}</button>`);if(!toys.length)pl.push(toShop('Buy a toy'));pl.push('<button class="play" data-p="pat">🤍 Pat</button>','<button class="play" data-p="nap">💤 Nap</button>');
+    $('denPlay').innerHTML=pl.join('');$('denPlayN').textContent=toys.length?`${toys.length} toy${toys.length>1?'s':''} · ${(n=>n+(n===1?' play':' plays'))(3-Math.min(3,(p.playOn||{})[today()]||0))} left today`:'no toys yet';
+    $('denAct').querySelectorAll('.food').forEach(b=>b.onclick=()=>feedPet(b.dataset.f));$('denAct').querySelectorAll('.play').forEach(b=>b.onclick=()=>b.dataset.shop?showView('shop'):playPet(b.dataset.p,b.dataset.toy));
+    $('denHint').textContent=st2.tummy<40?`${p.name} is hungry. Feed a meal.`:st2.clean<40?`${p.name} is grubby. Time for a bath.`:st2.happy<40?`${p.name} is bored. Play with a toy.`:`${p.name} is doing great. Tap to say hi.`;}
   const pl=(p.playOn||{})[today()]||0;$('heartText').textContent=`💗 ${p.hearts||0} · ${BOND[bondLevel()][0]}${pl>=3?' · played out for today':''}`;
   makeTrip();const tr=p.trip;if(tr&&tr.date===today()&&!tr.opened){$('tripCard').hidden=false;$('tripBody').innerHTML=`<div class="trip-story">${esc(p.name)} went somewhere last night and came back with something.</div>`;$('tripOpen').hidden=false;}
   const t=today();if(resting(t)){$('careCard').hidden=false;const done=(S.days[t]||{}).care||[];
