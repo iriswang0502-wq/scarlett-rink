@@ -163,7 +163,7 @@ body.nohk .hk{display:none!important}body:not(.nohk) .nhk{display:none!important
 #shopRewards{display:flex;flex-direction:column;gap:8px}
 .item{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:14px 12px 12px;text-align:center;justify-items:center}
 .item .ico{width:84px;height:84px;border-radius:50%;background:var(--wash-b);border:0;display:grid;place-items:center;font-size:2.2rem}.item .ico svg{width:82%;height:82%;display:block}.item .ico .art{width:100%;height:100%}.item .ico .art img{width:92%;height:92%;margin:auto}
-.prize .ico{width:120px;height:120px;margin:0 auto 8px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;box-shadow:0 5px 0 var(--soft)}.prize .ico svg{width:80%;height:80%}
+.prize .ico .fig{width:88%;height:88%;object-fit:contain}.prize .ico{width:120px;height:120px;margin:0 auto 8px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;box-shadow:0 5px 0 var(--soft)}.prize .ico svg{width:80%;height:80%}
 .collect{display:flex;flex-wrap:wrap;gap:6px}.collect .c{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center}.collect .c svg{width:76%;height:76%}.collect .c.got{border-color:var(--line);background:var(--wash-y)}.collect .c.no svg{opacity:.18;filter:grayscale(1)}.collect .c.rare.no{border-style:dashed}
 .item b{font-family:var(--display);font-weight:600;font-size:1.35rem;display:block;line-height:1.05}
 .item .d{font-size:.9rem;color:var(--muted);margin-top:3px;line-height:1.2}
@@ -343,7 +343,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;p
 .food{position:relative;display:grid;justify-items:center;gap:0;width:52px;padding:4px 0 3px;border-radius:14px;background:var(--surface);border:2px solid var(--line)}
 .food .fi{font-size:1.4rem;line-height:1.1}.food .fc{font-size:.68rem;color:var(--muted)}
 .food.fav{border-color:#ffc84a;background:var(--wash-y)}.food .favtag{position:absolute;top:-7px;right:-4px;font-size:.6rem;background:var(--gold);color:#7a5200;border-radius:999px;padding:0 5px;font-family:var(--display)}
-.food:disabled{opacity:.4}.food:active{transform:translateY(2px)}
+.food:disabled{opacity:.4}.food.empty{border-style:dashed}.food:active{transform:translateY(2px)}
 .actrow{display:flex;gap:6px;flex-wrap:wrap}
 .playrow{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
 .play{font-family:var(--display);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--surface-2);border:2px solid var(--line);color:var(--fg)}
@@ -386,7 +386,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;p
 .tap:active{transform:translateY(3px);box-shadow:none}
 .tap.small{width:74px;height:74px;font-size:1.4rem}
 .sess-say{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:12px 14px;max-width:420px;width:100%;text-align:left;font-family:var(--display);font-weight:600;font-size:1.3rem;line-height:1.15}
-.sess-say svg{width:64px;height:64px}
+.sess-say .fig{width:64px;height:64px;object-fit:contain;flex:none}
 .sess-foot{display:grid;gap:10px}
 .btn.wide{width:100%;padding:14px;font-size:1.5rem}
 .btn.gold{background:var(--gold);color:#7a5200;box-shadow:0 4px 0 #e0a800}
@@ -401,7 +401,7 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;p
 .celebrate .cnum{font-family:var(--display);font-weight:600;font-size:7rem;line-height:1;color:var(--accent);text-shadow:0 6px 0 #ffd6e1}
 .celebrate .ctitle{font-family:var(--display);font-weight:600;font-size:2.2rem}
 .celebrate .csub{color:var(--muted);font-size:1.1rem;max-width:30ch}
-.celebrate svg.mascot{width:150px;height:150px}
+.celebrate .cfig .fig{width:150px;height:150px;object-fit:contain}.celebrate .cfig{display:grid;place-items:center;margin:0 auto}
 .celebrate .actions{justify-content:center;margin-top:12px}
 .mascot.talk{cursor:pointer}
 .bounce{animation:bounce .5s cubic-bezier(.3,1.5,.5,1)}
@@ -444,14 +444,14 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
         <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
         <div class="lvl"><span>Level <b id="lvlNum" class="num">1</b> · <b id="lvlTitle">Mite</b></span><span class="num" id="xpText">0 / 100 XP</span></div>
         <div class="petrow" id="petRow" hidden>
-          <div class="petmeta"><div class="pname2"><b id="petName">Pucky</b><span class="wear" id="petWear"></span> <button class="rename" id="petRename" aria-label="Rename">✎</button><span class="health" id="healthBadge">❤️ <span id="healthText">100%</span></span></div><div class="help" id="petStage"></div>
+          <div class="petmeta"><div class="pname2"><b id="petName">Puppy</b><span class="wear" id="petWear"></span> <button class="rename" id="petRename" aria-label="Rename">✎</button><span class="health" id="healthBadge">❤️ <span id="healthText">100%</span></span></div><div class="help" id="petStage"></div>
             <div class="bars">
               <div class="bar"><span>🌱</span><div class="track"><i id="bGrow"></i></div><small id="growText"></small></div>
               <div class="bar"><span>🍽️</span><div class="track"><i id="bTummy"></i></div><small>tummy</small></div>
               <div class="bar"><span>🫧</span><div class="track"><i id="bClean"></i></div><small>clean</small></div>
               <div class="bar"><span>😊</span><div class="track"><i id="bHappy"></i></div><small>happy</small></div>
             </div></div>
-          <div class="carebtns"><span class="help" id="snackCount"></span><div class="foods" id="foodRow"></div><div class="actrow"><button class="play" data-p="wash" id="washBtn">🛁 Wash</button><button class="play" data-p="play">🎾 Play</button><button class="play" data-p="pat">🤍 Pat</button><button class="play" data-p="nap">💤 Nap</button></div><span class="help" id="heartText"></span></div>
+          <div class="carebtns"><span class="help" id="snackCount"></span><div class="foods" id="foodRow"></div><div class="actrow"><button class="play" data-p="wash" id="washBtn">🛁 Wash <small id="shampooN"></small></button><button class="play" data-p="brush" id="brushBtn" hidden>🪮 Brush</button><button class="play" data-p="teeth" id="teethBtn" hidden>🪥 Teeth</button><button class="play" data-p="play">🎾 Play</button><button class="play" data-p="pat">🤍 Pat</button><button class="play" data-p="nap">💤 Nap</button></div><span class="help" id="heartText"></span></div>
         </div>
       </div>
     </div>
@@ -498,7 +498,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
       <svg id="rink" viewBox="0 0 400 220" aria-label="My rink" style="margin-top:8px"></svg>
       <p class="help" id="rinkHint">Your pet skates here wearing whatever you bought. Add upgrades from the Shop to build your dream rink.</p>
     </div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="denTitle">Pet's den</h2><span class="help" id="denCount"></span></div><div class="denwrap"><svg id="den" viewBox="0 0 400 220" role="img" aria-label="Your pet's room"></svg><img id="denPet" class="denpet" alt="" hidden></div><p class="help" style="margin:8px 0 0">Your pet's own room. Buy things for it in the Shop.</p></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="denTitle">Pet's den</h2><span class="help" id="denCount"></span></div><div class="denwrap"><svg id="den" viewBox="0 0 400 220" role="img" aria-label="Your pet's room"></svg><img id="denPet" class="denpet" alt="" hidden></div><p class="help" style="margin:8px 0 0">Your pet's own room. Buy things for it in the Shop.</p><button class="btn" id="denUp" style="margin-top:10px" hidden></button></div>
     <div class="card" id="diaryCard" hidden><h2>Diary</h2><div class="diaryhead" id="diaryHead"></div><div class="log" id="diary"></div></div>
     <div class="pstats">
       <div class="card"><div class="eyebrow">Level</div><div class="big num" id="pLevel">1</div></div>
@@ -559,11 +559,13 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
     </div>
     <div class="shopsec"><h2>Power-ups</h2><div class="shop" id="shopItems"></div></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Blind box collection</h2><span class="help" id="collectCount"></span></div><p class="help" style="margin:4px 0 10px">Everything a blind box can hold. Faded ones are still out there. Dashed circles are the rare ones.</p><div class="collect" id="collect"></div></div>
-    <div class="shopsec nhk"><h2>Pet supplies</h2><p class="help" style="margin:0">Toys and outfits for your puppy. Toys go in the den, outfits show next to its name. Tap an owned outfit to wear it.</p><div class="shop" id="shopSupplies"></div></div>
+    <div class="shopsec nhk"><h2>Pet food</h2><p class="help" style="margin:0">Carrots and cookies are free with snacks from habits. Real dinners cost coins and fill the tummy more.</p><div class="shop" id="shopFood"></div></div>
+    <div class="shopsec nhk"><h2>Pet care</h2><p class="help" style="margin:0">Baths need shampoo. Brushes and toothbrushes add new ways to look after your puppy.</p><div class="shop" id="shopCare"></div></div>
+    <div class="shopsec nhk"><h2>Toys and outfits</h2><p class="help" style="margin:0">Toys go in the den, outfits show next to its name. Tap an owned outfit to wear it.</p><div class="shop" id="shopSupplies"></div></div>
     <div class="shopsec hk"><h2>Dress up your pet</h2><p class="help" style="margin:0">Buy once, wear forever. Tap an owned item to put it on or take it off.</p><div class="shop" id="shopOutfits"></div></div>
     <div class="shopsec hk"><h2>Rink upgrades</h2><p class="help" style="margin:0">Build your dream rink on the Me tab. Each one is a big save.</p><div class="shop" id="shopRink"></div></div>
     <div class="shopsec"><h2>Pet's den</h2><p class="help" style="margin:0">Furniture and toys for your pet's room on the Me tab.</p><div class="shop" id="shopDen"></div></div>
-    <div class="shopsec"><h2>Colour themes</h2><p class="help" style="margin:0">Team colours for your home screen and jersey card, with your team's letters on the crest.</p><div class="shop" id="shopThemes"></div></div>
+    <div class="shopsec" hidden><h2>Colour themes</h2><p class="help" style="margin:0">Team colours for your home screen and jersey card, with your team's letters on the crest.</p><div class="shop" id="shopThemes"></div></div>
     <div class="shopsec"><h2>Rewards from home</h2><div class="shop" id="shopRewards"></div></div>
   </section>
 
@@ -713,7 +715,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
   <div class="sess-foot" id="sessFoot"></div>
 </section>
 <section class="overlay celebrate" id="celebrate" hidden aria-modal="true" role="dialog" aria-label="Streak milestone">
-  <svg class="mascot" id="cMascot" viewBox="0 0 100 100" aria-hidden="true"></svg>
+  <div id="cMascot" class="cfig"></div>
   <div class="cnum num pop" id="cNum">7</div>
   <div class="ctitle" id="cTitle">DAY STREAK!</div>
   <div class="csub" id="cSub"></div>
@@ -859,6 +861,7 @@ function setPetPic(mood){const img=$('petPic'),wrap=img&&img.parentNode;if(!img)
   const fail=()=>{img.hidden=true;wrap.classList.remove('haspic');};
   const tryNext=()=>{while(i<files.length&&ART_OK[files[i]]===false)i++;if(i>=files.length)return fail();const f=files[i++];const t=new Image();t.onload=()=>{ART_OK[f]=true;img.src=t.src;img.hidden=false;wrap.classList.add('haspic');};t.onerror=()=>{ART_OK[f]=false;tryNext();};t.src=ART+f;};
   tryNext();}
+function fig(mood,cls){const f=petArtFiles(mood).find(f=>ART_OK[f]);if(f)return `<img src="${ART}${f}" alt="" class="fig ${cls||''}">`;const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 100 100');drawMascot(mood,sv,{noGear:true});return `<svg viewBox="0 0 100 100" class="fig ${cls||''}">${sv.innerHTML}</svg>`;}
 function ico(it){const k=ICONS[it.id];return k?`<svg viewBox="0 0 64 64" class="sk"><g filter="url(#pencil)">${k}</g></svg>`:it.ico;}
 const OUTFITS=[
   {id:'visor',ico:'🕶️',t:'Visor',d:'Cool and shady.',cost:60},
@@ -933,6 +936,7 @@ const SHOP=[
 ];
 const SUPPLIES=[
   {id:'ball',ico:'🎾',t:'Tennis ball',d:'Throw it. Again. Again.',cost:30,kind:'toy'},
+  {id:'puck',ico:'🏒',t:'Hockey puck',d:'A classic chew toy. Slides everywhere.',cost:30,kind:'toy'},
   {id:'rope',ico:'🪢',t:'Rope toy',d:'For serious tug-of-war.',cost:35,kind:'toy'},
   {id:'duck',ico:'🦆',t:'Squeaky duck',d:'Squeak squeak squeak.',cost:40,kind:'toy'},
   {id:'frisbee',ico:'🥏',t:'Frisbee',d:'Big jumps in the park.',cost:45,kind:'toy'},
@@ -994,7 +998,7 @@ function takeRemote(remote,rt){const local=S,localDays=S.days,before=Number(S.pu
   /* replay what this device did since it last synced, instead of throwing it away */
   const basePk=syncBase.pucks==null?before:syncBase.pucks,dPk=before-basePk;if(dPk)S.pucks=Math.max(0,(Number(S.pucks)||0)+dPk);
   const lf=Number(local.freezes)||0,baseFz=syncBase.freezes==null?lf:syncBase.freezes,dFz=lf-baseFz;if(dFz)S.freezes=Math.max(0,Math.min(MAX_FREEZES,(Number(S.freezes)||0)+dFz));
-  for(const k of ['owned','rink','themes','badges','chests','den','supplies'])S[k]=uniq([...(S[k]||[]),...(local[k]||[])]);
+  for(const k of ['owned','rink','themes','badges','chests','den','supplies'])S[k]=uniq([...(S[k]||[]),...(local[k]||[])]);S.denLevel=Math.max(S.denLevel||0,local.denLevel||0);for(const k of ['pantry','care']){S[k]=S[k]||{};for(const id in (local[k]||{}))if(typeof local[k][id]==='number')S[k][id]=Math.max(S[k][id]||0,local[k][id]);else S[k][id]=S[k][id]||local[k][id];}
   if(local.pet&&(!S.pet||(local.pet.g||0)>(S.pet.g||0)||((local.pet.g||0)===(S.pet.g||0)&&(local.pet.snacks||0)>(S.pet.snacks||0))))S.pet=local.pet;
   const newOwned=(local.owned||[]).filter(id=>!(remote.owned||[]).includes(id));S.equip=uniq([...(S.equip||[]),...(local.equip||[]).filter(id=>newOwned.includes(id))]);
   const byEp=a=>(a||[]).map(x=>({...x,id:x.endpoint}));S.push=mergeById(byEp(S.push),byEp(local.push),()=>false).map(({id,...x})=>x);
@@ -1053,7 +1057,7 @@ function load(fromRemote){
   if(!S.games)S.games=[];
   if(!S.owned)S.owned=[];if(!S.rink)S.rink=[];if(!S.equip)S.equip=[];if(!S.theme)S.theme='navy';if(!S.themes)S.themes=['navy'];
   if(!S.settings)S.settings={confirmGames:true};
-  if(!S.chests)S.chests=[];if(S.chestPending==null)S.chestPending=0;if(S.pet===undefined)S.pet=null;if(!S.den)S.den=[];if(!S.supplies)S.supplies=[];if(!S.wear)S.wear=[];if(S.pet&&!S.pet.fedOn)S.pet.fedOn={};if(S.rest===undefined)S.rest=null;
+  if(!S.chests)S.chests=[];if(S.chestPending==null)S.chestPending=0;if(S.pet===undefined)S.pet=null;if(!S.den)S.den=[];if(!S.supplies)S.supplies=[];if(!S.wear)S.wear=[];if(!S.pantry){S.pantry={kibble:3};S.care=Object.assign({shampoo:2},S.care||{});}if(!S.care)S.care={};if(S.denLevel==null)S.denLevel=0;if(S.pet&&!S.pet.fedOn)S.pet.fedOn={};if(S.rest===undefined)S.rest=null;
   S.drills=S.drills.filter(d=>!(d.id==='d10'&&d.name==='BTNL'));
 }
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -1356,7 +1360,7 @@ function hatchPet(species,name){const sp=SPECIES.find(x=>x.id===species)||SPECIE
 let pickSp='puppy';
 function speciesSvg(id,stage){const keep=S.pet;S.pet={species:id,g:STAGES[stage||0][1]};const s=document.createElementNS('http://www.w3.org/2000/svg','svg');drawMascot('excited',s,{noGear:true});S.pet=keep;return `<svg viewBox="0 0 100 100">${s.innerHTML}</svg>`;}
 function renderPicks(){$('picks').innerHTML=SPECIES.filter(x=>x.id==='puppy').map(x=>`<button class="pick" data-sp="${x.id}" aria-pressed="${x.id===pickSp}" title="${x.d}">${art(`pets/${x.id}/baby.png`,speciesSvg(x.id,0))}<span>${x.t}</span></button>`).join('');$('picks').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{pickSp=b.dataset.sp;const sp=SPECIES.find(x=>x.id===pickSp);if(!$('petNameIn').value||SPECIES.some(x=>x.name===$('petNameIn').value))$('petNameIn').value=sp.name;renderPicks();});}
-function petSvg(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 100');drawMascot('excited',s,{noGear:true});return `<svg viewBox="0 0 100 100">${s.innerHTML}</svg>`;}
+function petSvg(){return fig('excited');}
 function earnSnacks(n){if(S.pet&&n)S.pet.snacks=Math.max(0,(S.pet.snacks||0)+n);}
 function seededPick(arr,seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;return arr[h%arr.length];}
 function makeTrip(){if(!S.pet)return;const t=today(),y=addDays(t,-1);if(S.pet.trip&&S.pet.trip.date===t)return;
@@ -1394,13 +1398,21 @@ const PET_CHEER_HK=['Nice one!','That\'s my linemate!','Did you see that?!','Coa
 const PET_CHEER=new Proxy([],{get:(t,k)=>{const a=S.hockey?PET_CHEER_HK:['Nice one!','Yay, you did it!','Did you see that?!','So proud of you!','Another one!','Best day!','Snack earned!'];return a[k];}});
 // ---- care loop: foods, wash, play; tummy / clean / happy bars, health ----
 const FOODS=[
-  {id:'carrot',ico:'🥕',t:'Carrot',cost:1,tummy:15,happy:2},
-  {id:'fish',ico:'🐟',t:'Fish',cost:2,tummy:28,happy:5},
-  {id:'berries',ico:'🫐',t:'Berries',cost:2,tummy:24,happy:6},
-  {id:'cookie',ico:'🍪',t:'Cookie',cost:2,tummy:22,happy:8},
-  {id:'pancakes',ico:'🥞',t:'Maple pancakes',cost:3,tummy:38,happy:10},
-  {id:'cake',ico:'🍰',t:'Birthday cake',cost:4,tummy:45,happy:18,daily:true}
+  {id:'carrot',ico:'🥕',t:'Carrot',cost:1,tummy:15,happy:2,d:'Free with snacks from habits.'},
+  {id:'cookie',ico:'🍪',t:'Cookie',cost:2,tummy:22,happy:8,d:'Free with snacks from habits.'},
+  {id:'kibble',ico:'🥣',t:'Kibble',pantry:1,pack:5,price:25,tummy:30,happy:4,d:'Bag of 5 bowls. The everyday dinner.'},
+  {id:'fish',ico:'🐟',t:'Fish dinner',pantry:1,pack:3,price:30,tummy:35,happy:8,d:'Pack of 3. Smells amazing to a puppy.'},
+  {id:'berries',ico:'🫐',t:'Berry bowl',pantry:1,pack:3,price:24,tummy:25,happy:8,d:'Pack of 3. Healthy and purple.'},
+  {id:'pancakes',ico:'🥞',t:'Maple pancakes',pantry:1,pack:2,price:30,tummy:40,happy:12,d:'Pack of 2. Weekend treat.'},
+  {id:'cake',ico:'🍰',t:'Birthday cake',pantry:1,pack:1,price:40,tummy:45,happy:18,daily:true,d:'One cake. Once a day, dentist\'s orders.'}
 ];
+const CARE_ITEMS=[
+  {id:'shampoo',ico:'🧴',t:'Puppy shampoo',pack:3,price:20,d:'Bottle for 3 baths. A bath without it is only a rinse.'},
+  {id:'brush',ico:'🪮',t:'Soft brush',price:60,once:1,d:'Buy once. Adds a Brush button: shiny coat and happy puppy, once a day.'},
+  {id:'toothbrush',ico:'🪥',t:'Doggy toothbrush',price:45,once:1,d:'Buy once. Adds a Teeth button: clean and happy, once a day.'}
+];
+function pantry(){if(!S.pantry)S.pantry={};return S.pantry;}
+function careKit(){if(!S.care)S.care={};return S.care;}
 const FAV={cheetah:'pancakes',kitten:'fish',puppy:'cookie',moose:'berries',bear:'fish',husky:'pancakes',otter:'fish',bunny:'carrot',fox:'berries'};
 function petStats(){const p=S.pet;if(!p)return null;if(!p.st)p.st={tummy:60,clean:80,happy:70,at:today()};const st=p.st;
   const days=Math.max(0,Math.round((new Date(today())-new Date(st.at||today()))/864e5));
@@ -1409,20 +1421,28 @@ function petStats(){const p=S.pet;if(!p)return null;if(!p.st)p.st={tummy:60,clea
 function petHealth(){const st=petStats();return st?Math.round((st.tummy+st.clean+st.happy)/3):0;}
 function feedPet(id){if(!S.pet)return;const t=today();const food=FOODS.find(f=>f.id===id)||FOODS[0];const st=petStats();S.pet.fedOn=S.pet.fedOn||{};S.pet.ate=S.pet.ate||{};
   if(st.tummy>=95){toast(`${S.pet.name} is full. Try later.`);petReact('bounce','So full. Maybe a nap?');return;}
-  if((S.pet.snacks||0)<food.cost){toast(`Need ${food.cost} snack${food.cost>1?'s':''} for ${food.t.toLowerCase()}. Habits earn them.`);return;}
+  if(food.pantry){if(!(pantry()[food.id]>0)){toast(`No ${food.t.toLowerCase()} left. Buy more in the Shop.`);return;}}
+  else if((S.pet.snacks||0)<food.cost){toast(`Need ${food.cost} snack${food.cost>1?'s':''} for ${food.t.toLowerCase()}. Habits earn them.`);return;}
   if(food.daily&&S.pet.ate[t+':'+food.id]){toast('Cake is once a day. Dentist\'s orders.');return;}
   const before=petStage();const fav=FAV[S.pet.species]===food.id;
-  S.pet.snacks-=food.cost;S.pet.fedOn[t]=(S.pet.fedOn[t]||0)+1;S.pet.ate[t+':'+food.id]=1;S.pet.g=(S.pet.g||0)+1;
+  if(food.pantry)pantry()[food.id]--;else S.pet.snacks-=food.cost;S.pet.fedOn[t]=(S.pet.fedOn[t]||0)+1;S.pet.ate[t+':'+food.id]=1;S.pet.g=(S.pet.g||0)+1;
   st.tummy=Math.min(100,st.tummy+food.tummy);st.happy=Math.min(100,st.happy+food.happy+(fav?12:0));
   const after=petStage();save();sfx('tap');buzz(12);
   setPetPic('eating');clearTimeout(window._eatT);window._eatT=setTimeout(()=>setPetPic($('mascot').dataset.mood||'happy'),2600);petReact('hop',fav?`${food.ico} MY FAVOURITE! Best day ever.`:[`${food.ico} Nom nom nom.`,`${food.ico} Mmm, thanks!`,`${food.ico} Crunchy. More?`,`${food.ico} Yum!`][S.pet.g%4]);if(fav)hearts(5);
   if(after>before){petLog(`Grew into a ${STAGES[after][0]}!`);save();setTimeout(()=>{confetti();sfx('level');toast(`${S.pet.name} grew into a ${STAGES[after][0]}!`);render();},500);}
   renderPet();}
 function washPet(){if(!S.pet)return;const t=today();const st=petStats();if(st.clean>=95){petReact('bounce','Already squeaky clean!');return;}
-  st.clean=100;st.happy=Math.min(100,st.happy+5);S.pet.washOn=S.pet.washOn||{};if(!S.pet.washOn[t]){S.pet.washOn[t]=1;addHearts(1);}
-  save();sfx('ding');buzz(10);petReact('spin','Splish splash! So fresh.');bubbles();renderPet();}
+  const k=careKit();if(k.shampoo>0){k.shampoo--;st.clean=100;st.happy=Math.min(100,st.happy+5);petReact('spin','Splish splash! So fresh.');}
+  else{st.clean=Math.min(100,st.clean+25);petReact('bounce','Just water? A rinse helps a bit.');toast('No shampoo left. Buy a bottle in the Shop for a proper bath.');}
+  S.pet.washOn=S.pet.washOn||{};if(!S.pet.washOn[t]){S.pet.washOn[t]=1;addHearts(1);}
+  save();sfx('ding');buzz(10);bubbles();renderPet();}
+function groomPet(kind){if(!S.pet)return;const t=today();const st=petStats();S.pet.groomOn=S.pet.groomOn||{};const key=t+':'+kind;
+  if(S.pet.groomOn[key]){petReact('bounce',kind==='brush'?'Already brushed today. So shiny.':'Teeth are done. Minty!');return;}
+  S.pet.groomOn[key]=1;if(kind==='brush'){st.happy=Math.min(100,st.happy+10);st.clean=Math.min(100,st.clean+10);petReact('pat','Brush brush brush. Heaven.');hearts(3);}
+  else{st.clean=Math.min(100,st.clean+15);st.happy=Math.min(100,st.happy+6);petReact('spin','Sparkly teeth!');}
+  addHearts(1);save();sfx('tap');buzz(8);renderPet();}
 function bubbles(){const h=$('heroBox');if(!h)return;for(let i=0;i<6;i++){const e=document.createElement('span');e.className='heart';e.textContent='🫧';e.style.left=(15+Math.random()*50)+'%';e.style.animationDelay=(i*90)+'ms';h.appendChild(e);setTimeout(()=>e.remove(),1600);}}
-function playPet(kind){if(!S.pet)return;if(kind==='wash')return washPet();const t=today();const st=petStats();S.pet.playOn=S.pet.playOn||{};const n=S.pet.playOn[t]||0;const sp=S.pet.species;
+function playPet(kind){if(!S.pet)return;if(kind==='wash')return washPet();if(kind==='brush'||kind==='teeth')return groomPet(kind);const t=today();const st=petStats();S.pet.playOn=S.pet.playOn||{};const n=S.pet.playOn[t]||0;const sp=S.pet.species;
   const lines={pat:(PET_TALK[sp]||PET_TALK.cheetah)[0],play:['Fetch! Got it!','One-timer! Top shelf!','Again! Again!'][n%3],nap:'Zzz… five more minutes…'};
   if(kind==='nap'){petReact('nap',lines.nap);st.happy=Math.min(100,st.happy+4);}else{petReact(kind==='pat'?'pat':'slide',lines[kind]);st.happy=Math.min(100,st.happy+(kind==='play'?18:8));}
   sfx('tap');buzz(8);
@@ -1435,8 +1455,9 @@ function renderPet(){const p=S.pet;$('eggCard').hidden=!!p;if(!p&&!$('picks').ch
   const growPct=next?Math.round(((p.g||0)-STAGES[sg][1])/(next[1]-STAGES[sg][1])*100):100;bar('bGrow',growPct);bar('bTummy',st.tummy);bar('bClean',st.clean);bar('bHappy',st.happy);
   $('growText').textContent=next?`${next[1]-(p.g||0)} meals to ${next[0]}`:'fully grown';
   const h=petHealth();$('healthText').textContent=`${h}%`;$('healthBadge').className='health '+(h<35?'low':h<65?'mid':'');
+  $('shampooN').textContent='×'+(careKit().shampoo||0);$('brushBtn').hidden=!careKit().brush;$('teethBtn').hidden=!careKit().toothbrush;
   syncMood();$('snackCount').textContent=`${p.snacks||0} snack${p.snacks===1?'':'s'}`;
-  const fav=FAV[p.species];$('foodRow').innerHTML=FOODS.map(f=>`<button class="food ${f.id===fav?'fav':''}" data-f="${f.id}" ${(p.snacks||0)<f.cost?'disabled':''} title="${f.t}"><span class="fi">${f.ico}</span><span class="fc">${f.cost}🍪</span>${f.id===fav?'<span class="favtag">fav</span>':''}</button>`).join('');
+  const fav=FAV[p.species];$('foodRow').innerHTML=FOODS.map(f=>{const have=f.pantry?(pantry()[f.id]||0):null;const dis=f.pantry?!(have>0):(p.snacks||0)<f.cost;return `<button class="food ${f.id===fav?'fav':''} ${f.pantry&&!have?'empty':''}" data-f="${f.id}" ${dis?'disabled':''} title="${f.t}"><span class="fi">${f.ico}</span><span class="fc">${f.pantry?('×'+have):f.cost+'🍪'}</span>${f.id===fav?'<span class="favtag">fav</span>':''}</button>`;}).join('');
   $('foodRow').querySelectorAll('.food').forEach(b=>b.onclick=()=>feedPet(b.dataset.f));
   const pl=(p.playOn||{})[today()]||0;$('heartText').textContent=`💗 ${p.hearts||0} · ${BOND[bondLevel()][0]}${pl>=3?' · played out for today':''}`;
   makeTrip();const tr=p.trip;if(tr&&tr.date===today()&&!tr.opened){$('tripCard').hidden=false;$('tripBody').innerHTML=`<div class="trip-story">${esc(p.name)} went somewhere last night and came back with something.</div>`;$('tripOpen').hidden=false;}
@@ -1444,6 +1465,7 @@ function renderPet(){const p=S.pet;$('eggCard').hidden=!!p;if(!p&&!$('picks').ch
     $('careList').innerHTML=CARE.map(c=>`<button class="care ${done.includes(c.id)?'on':''}" data-c="${c.id}"><span class="ico">${c.ico}</span><span>${c.t}</span><span class="pk">${done.includes(c.id)?'✓':'+1 snack'}</span></button>`).join('');
     $('careList').querySelectorAll('.care').forEach(b=>b.onclick=()=>{const r=dayRec(t);r.care=r.care||[];if(r.care.includes(b.dataset.c))return;r.care.push(b.dataset.c);earnSnacks(1);save();sfx('tick');renderPet();});}}
 // den
+const DEN_TIERS=[{t:'Cosy corner',cost:0,wall:'#ffe3ea',floor:'#f6dcb8'},{t:'Big bedroom',cost:150,wall:'#dff0ff',floor:'#e9d3bb'},{t:'Garden house',cost:400,wall:'#dff7e6',floor:'#bfe6a4'}];
 const DEN=[
   {id:'bed',t:'Cozy bed',d:'Somewhere to sleep off a hat trick.',cost:40},
   {id:'rug',t:'Team rug',d:'In your jersey colours.',cost:30},
@@ -1474,7 +1496,10 @@ Object.assign(ICONS,{
   husky:'',otter:'',bunny:'',fox:''
 });
 function renderDen(){const el=$('den');if(!el)return;const has=id=>(S.den||[]).includes(id);const th=THEMES.find(x=>x.id===S.theme)||THEMES[0];const I=PEN.ink;
-  let g=`<rect width="400" height="220" rx="18" fill="#ffe3ea"/><rect x="0" y="150" width="400" height="70" fill="#f6dcb8"/><path d="M0 150h400" stroke="${I}" stroke-width="2"/>`;
+  const lvl=S.denLevel||0,tier=DEN_TIERS[lvl];
+  let g=`<rect width="400" height="220" rx="18" fill="${tier.wall}"/><rect x="0" y="150" width="400" height="70" fill="${tier.floor}"/><path d="M0 150h400" stroke="${I}" stroke-width="2"/>`;
+  if(lvl>=1)g+=`<circle cx="60" cy="40" r="4" fill="#fff"/><circle cx="330" cy="30" r="3" fill="#fff"/><circle cx="200" cy="22" r="3" fill="#fff"/><path d="M0 150q50-8 100 0t100 0t100 0t100 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`;
+  if(lvl>=2)g+=`<circle cx="340" cy="40" r="22" fill="#ffe08a"/><path d="M0 150q30-30 60 0M80 150q30-40 60 0M340 150q30-30 60 0" fill="#9fdc8f" stroke="${I}" stroke-width="2"/><path d="M110 150v-45M110 105q-25-5-25-30q25 5 25 30zM110 105q25-5 25-30q-25 5-25 30z" fill="#b9ecd0" stroke="${I}" stroke-width="2"/><path d="M0 110h400" stroke="#fff" stroke-width="0" />`;
   if(has('window'))g+=pk('M250 30h110v80H250z',{f:'#e0f0ff',w:2.6})+pk('M305 30v80M250 70h110',{w:2.2})+[[265,45],[335,55],[290,95],[345,88],[275,80]].map(([x,y])=>pc(x,y,3,{f:'#fff',w:1})).join('');
   if(has('poster'))g+=pk('M40 30h70v90H40z',{f:'#fff'})+pk('M48 38h54v60H48z',{f:'#a9d4ff'})+pc(75,62,12,{f:'#ffd27a'})+pk('M60 92q15-14 30 0',{c:'#ff7aa2',w:4})+`<text x="75" y="113" text-anchor="middle" font-family="Fredoka" font-size="9" fill="${I}">${esc((S.profile&&S.profile.hero)||'MY HERO')}</text>`;
   if(has('slights'))g+=pk('M10 18q95 40 190 0t190 0',{w:2.4})+[30,70,110,150,190,230,270,310,350,385].map((x,i)=>pc(x,i%2?18:36,5,{f:['#ffe08a','#ffb3c1','#b9ecd0','#a9d4ff'][i%4]})).join('');
@@ -1492,7 +1517,8 @@ function renderDen(){const el=$('den');if(!el)return;const has=id=>(S.den||[]).i
   const pic=$('denPet');const files=S.pet&&S.pet.species?petArtFiles('happy'):[];const f=files.find(f=>ART_OK[f]);
   if(pic){if(f){pic.src=ART+f;pic.hidden=false;}else pic.hidden=true;}
   if(!f)g+=`<g transform="translate(150 118) scale(0.95)">${document.getElementById('mascot').innerHTML}</g>`;
-  el.innerHTML=g;$('denCount').textContent=`${(S.den||[]).length} of ${DEN.length} things`;$('denTitle').textContent=(S.pet?S.pet.name:'Pet')+"'s den";}
+  el.innerHTML=g;$('denCount').textContent=`${tier.t} · ${(S.den||[]).length} of ${DEN.length} things`;$('denTitle').textContent=(S.pet?S.pet.name:'Pet')+"'s den";
+  const up=$('denUp'),nx=DEN_TIERS[lvl+1];if(up){up.hidden=!nx;if(nx){up.textContent=`Upgrade to ${nx.t} · ${nx.cost} 🪙`;up.disabled=S.pucks<nx.cost;up.onclick=()=>{if(!spendPucks(nx.cost,'Den: '+nx.t))return;S.denLevel=lvl+1;if(S.pet)petLog(`Moved into the ${nx.t.toLowerCase()}!`);save();confetti();sfx('level');toast(`Welcome to the ${nx.t}!`);render();};}}}
 function renderDiary(){const el=$('diary');if(!el)return;const p=S.pet;$('diaryCard').hidden=!p;if(!p)return;
   const bl=bondLevel();$('diaryHead').innerHTML=`<span>${petAge()} day${petAge()===1?'':'s'} old</span><span>${STAGES[petStage()][0]}</span><span>💗 ${p.hearts||0} · ${BOND[bl][0]}</span><span>🧳 ${p.trips||0} trip${p.trips===1?'':'s'}</span>`;
   el.innerHTML=(p.log||[]).slice(0,12).map(x=>`<div class="l"><span class="d">${x.d.slice(5)}</span><span>${esc(x.t)}</span></div>`).join('')||'<p class="help" style="margin:0">Nothing yet. Feed, play, practise.</p>';}
@@ -1677,6 +1703,10 @@ $('pinSave').onclick=()=>{const v=$('pinSet').value.trim();if(!/^\d{4,6}$/.test(
 
 /* ---------- shop & rest day ---------- */
 function renderShop(){const t=today();const r=S.days[t]||{};
+  $('shopFood').innerHTML=FOODS.filter(f=>f.pantry).map(f=>`<div class="item"><div class="ico">${art(`shop/${f.id}.png`,f.ico)}</div><div><b>${f.t}</b> <span class="chip">have ${pantry()[f.id]||0}</span><div class="d">${f.d}</div></div><button class="buy" data-food="${f.id}" ${S.pucks<f.price?'disabled':''}>${f.price} 🪙</button></div>`).join('');
+  $('shopFood').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const f=FOODS.find(x=>x.id===b.dataset.food);if(!spendPucks(f.price,'Food: '+f.t))return;pantry()[f.id]=(pantry()[f.id]||0)+f.pack;save();sfx('tap');toast(`+${f.pack} ${f.t.toLowerCase()}`);if(S.pet)petReact('hop','Is that for me?!');render();});
+  $('shopCare').innerHTML=CARE_ITEMS.map(c=>{const own=c.once&&careKit()[c.id];return `<div class="item ${own?'owned':''}"><div class="ico">${art(`shop/${c.id}.png`,c.ico)}</div><div><b>${c.t}</b>${c.pack?` <span class="chip">have ${careKit()[c.id]||0}</span>`:''}<div class="d">${c.d}</div></div><button class="buy" data-care="${c.id}" ${own||S.pucks<c.price?'disabled':''}>${own?'Owned':c.price+' 🪙'}</button></div>`;}).join('');
+  $('shopCare').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const c=CARE_ITEMS.find(x=>x.id===b.dataset.care);if(c.once&&careKit()[c.id])return;if(!spendPucks(c.price,'Care: '+c.t))return;if(c.once)careKit()[c.id]=1;else careKit()[c.id]=(careKit()[c.id]||0)+c.pack;save();sfx('tap');toast(`Got ${c.t.toLowerCase()}`);render();});
   $('shopSupplies').innerHTML=SUPPLIES.map(o=>{const own=S.supplies.includes(o.id),on=S.wear.includes(o.id);
     return `<div class="item ${own?'owned':''} ${on?'equipped':''}"><div class="ico">${art(`shop/${o.id}.png`,ico(o))}</div><div><b>${o.t}</b>${on?' <span class="chip unlocked">Wearing</span>':''}<div class="d">${o.d}</div></div><button class="buy" data-s="${o.id}" ${!own&&(o.rare||S.pucks<o.cost)?'disabled':''}>${own?(o.kind==='wear'?(on?'Take off':'Wear it'):'In the den'):o.rare?'📦 Blind box':o.cost+' 🪙'}</button></div>`;}).join('');
   $('shopSupplies').querySelectorAll('.buy').forEach(b=>b.onclick=()=>{const o=SUPPLIES.find(x=>x.id===b.dataset.s);
@@ -1825,8 +1855,7 @@ function startSession(){const t=today(),r=S.days[t]||{done:[]};const q=[];for(co
   showSay('start',0,()=>showDrill());}
 function sessProgress(){const total=S.drills.length,doneAll=(S.days[today()]||{done:[]}).done.length;$('sessFill').style.width=(doneAll/total*100)+'%';$('sessCount').textContent=`${doneAll}/${total}`;}
 function showSay(kind,seed,next){clearInterval(sess.timer);sessProgress();const pool=PUCK_LINES[kind]||PUCK_LINES.mid;const txt=line(pool,seed);
-  $('sessBody').innerHTML=`<div class="sess-say pop"><svg viewBox="0 0 100 100" id="sessMascot" aria-hidden="true"></svg><div style="font-size:1.1rem;font-weight:500">${esc(txt)}</div></div>`;
-  drawMascot(kind==='start'?'happy':'excited',$('sessMascot'));
+  $('sessBody').innerHTML=`<div class="sess-say pop">${fig(kind==='start'?'happy':'excited')}<div style="font-size:1.1rem;font-weight:500">${esc(txt)}</div></div>`;
   $('sessFoot').innerHTML=`<button class="btn wide" id="sessNext">Next</button>`;
   let fired=false;const go=()=>{if(fired)return;fired=true;next();};$('sessNext').onclick=go;setTimeout(go,1400);}
 function fmt(sec){sec=Math.max(0,Math.ceil(sec));return `${Math.floor(sec/60)}:${pad(sec%60)}`;}
@@ -1849,8 +1878,7 @@ function completeDrill(d){clearInterval(sess.timer);const r=dayRec(today());if(!
 function finishSession(){clearInterval(sess.timer);sessProgress();const xp=totalXp()-sess.xp0,pk=(Number(S.pucks)||0)-sess.pk0,st=stats(),full=isFull(today());
   $('sessBody').innerHTML=`<div class="sess-name pop">${full?'Practice complete!':'Nice work!'}</div><div class="help">${full?`Streak locked in. Day ${st.streak}.`:'Finish the rest later today to lock in the streak.'}</div>
     <div class="sess-xp"><div class="card"><div class="eyebrow">XP earned</div><div class="big num" id="cuXp">0</div></div><div class="card"><div class="eyebrow">Coins</div><div class="big num" id="cuPk">0</div></div></div>
-    <div class="sess-say"><svg viewBox="0 0 100 100" id="sessMascot" aria-hidden="true"></svg><div style="font-size:1.1rem;font-weight:500">${full?line(["Hat trick of effort! See you tomorrow.","That's a pro's day. Rest up.","Streak secured. You're a machine."],st.streak):line(["Good start. Come back for the rest.","Every rep counts. Nice one."],sess.done)}</div></div>`;
-  drawMascot('excited',$('sessMascot'));
+    <div class="sess-say">${fig('excited')}<div style="font-size:1.1rem;font-weight:500">${full?line(["Hat trick of effort! See you tomorrow.","That's a pro's day. Rest up.","Streak secured. You're a machine."],st.streak):line(["Good start. Come back for the rest.","Every rep counts. Nice one."],sess.done)}</div></div>`;
   $('sessFoot').innerHTML=`<button class="btn wide gold" id="sessClose">Back to my rink</button>`;$('sessClose').onclick=closeSession;
   if(full){confetti();sfx('fanfare');}else sfx('ding');
   countUp($('cuXp'),xp,900);countUp($('cuPk'),pk,900);}
@@ -1871,7 +1899,7 @@ function queueCelebrate(n,cs){const k=celKey(n,cs);if(celebrated().includes(k))r
 function showCelebrate(n){pendingCelebrate=0;const seen=celebrated(),k=pendingCelKey||String(n);pendingCelKey='';if(!seen.includes(k)){seen.push(k);try{localStorage.setItem(CEL_KEY,JSON.stringify(seen));}catch(e){}}
   const subs={3:'Three days. The hardest part is behind you.',5:'Five in a row. This is becoming a habit.',7:'A full week. Streak freeze earned.',10:'Double digits. Legit.',14:'Two straight weeks. Most people quit by now.',21:'Three weeks. This is who you are now.',30:'A whole month. Unreal.',50:'Fifty. Half a hundred. Pros notice this.',100:'One hundred days. Franchise player.'};
   $('cNum').textContent=n;$('cTitle').textContent='DAY STREAK!';$('cSub').textContent=subs[n]||`${n} days in a row. Nobody can take that away.`;
-  drawMascot('excited',$('cMascot'));$('celebrate').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('in-overlay');
+  $('cMascot').innerHTML=fig('excited','big');$('celebrate').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('in-overlay');
   sfx('fanfare');buzz([50,80,50,80,50,80,200]);confetti();setTimeout(confetti,700);setTimeout(confetti,1400);
   $('cClose').onclick=()=>{$('celebrate').hidden=true;document.body.style.overflow='';document.body.classList.remove('in-overlay');if(S.chestPending)showChest();};
   $('cShare').onclick=()=>sharePicture(n);}
