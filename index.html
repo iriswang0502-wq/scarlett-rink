@@ -361,7 +361,8 @@ textarea{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace;p
 .mascot.slide{animation:slide .9s ease-in-out}
 @keyframes slide{0%{transform:translateX(0)}30%{transform:translateX(34px) rotate(8deg)}60%{transform:translateX(-10px) rotate(-6deg)}100%{transform:translateX(0)}}
 .mascot.nap .eyes{animation:none;transform:scaleY(.08)}
-.denwrap{position:relative}.denwrap svg{width:100%;height:auto;display:block;border-radius:18px}.denpet{position:absolute;left:50%;bottom:4%;width:34%;transform:translateX(-50%);filter:drop-shadow(0 6px 0 rgba(91,70,54,.12))}
+.denwrap{position:relative}.denwrap.haspic .denpetsvg{display:none}.denwrap .densay{position:absolute;left:50%;top:8%;transform:translateX(-50%);background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 12px;font-family:var(--display);font-weight:600;max-width:80%;text-align:center;box-shadow:0 3px 0 var(--soft)}.denwrap .densay:empty{display:none}
+.denact{display:grid;gap:8px;margin-top:10px}.denact .foods,.denact .actrow{justify-content:center}.denwrap svg{width:100%;height:auto;display:block;border-radius:18px}.denpet{position:absolute;left:50%;bottom:4%;width:34%;transform:translateX(-50%);filter:drop-shadow(0 6px 0 rgba(91,70,54,.12))}
 .diaryhead{display:flex;gap:12px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:6px 0 10px}
 .diaryhead span{background:var(--surface-2);border-radius:999px;padding:3px 10px}
 @media (max-width:480px){.picks{grid-template-columns:repeat(3,1fr)}}
@@ -498,7 +499,7 @@ body.in-overlay .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))
       <svg id="rink" viewBox="0 0 400 220" aria-label="My rink" style="margin-top:8px"></svg>
       <p class="help" id="rinkHint">Your pet skates here wearing whatever you bought. Add upgrades from the Shop to build your dream rink.</p>
     </div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="denTitle">Pet's den</h2><span class="help" id="denCount"></span></div><div class="denwrap"><svg id="den" viewBox="0 0 400 220" role="img" aria-label="Your pet's room"></svg><img id="denPet" class="denpet" alt="" hidden></div><p class="help" style="margin:8px 0 0">Your pet's own room. Buy things for it in the Shop.</p><button class="btn" id="denUp" style="margin-top:10px" hidden></button></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="denTitle">Pet's den</h2><span class="help" id="denCount"></span></div><div class="denwrap"><svg id="den" viewBox="0 0 400 220" role="img" aria-label="Your pet's room"></svg><img id="denPet" class="denpet" alt="" hidden><div class="densay" id="denSay"></div></div><div class="denact" id="denAct" hidden><div class="help" style="text-align:center" id="denHint"></div><div class="foods" id="denFood"></div><div class="actrow" id="denPlay"></div></div><p class="help" style="margin:8px 0 0">Your pet's own room. Buy things for it in the Shop.</p><button class="btn" id="denUp" style="margin-top:10px" hidden></button></div>
     <div class="card" id="diaryCard" hidden><h2>Diary</h2><div class="diaryhead" id="diaryHead"></div><div class="log" id="diary"></div></div>
     <div class="pstats">
       <div class="card"><div class="eyebrow">Level</div><div class="big num" id="pLevel">1</div></div>
@@ -959,26 +960,52 @@ const SUPPLIES=[
 const LEVELS=[0,100,250,450,700,1000,1400,1900,2500,3200,4000,5000,6500,8000,10000];
 const TITLES=['Mite','Rookie','Prospect','Grinder','Playmaker','Sniper','Power Forward','Captain','All-Star','MVP','Franchise Player','Legend','Hall of Famer','Icon','GOAT'];
 const BADGES=[
-  {id:'first',t:'First habit',ico:'1',test:s=>s.totalDone>=1},
-  {id:'day1',t:'First full day',ico:'✓',test:s=>s.fullDays>=1},
-  {id:'s3',t:'3-day streak',ico:'3',test:s=>s.best>=3},
-  {id:'s7',t:'7-day streak',ico:'7',test:s=>s.best>=7},
-  {id:'s14',t:'14-day streak',ico:'14',test:s=>s.best>=14},
-  {id:'s30',t:'30-day streak',ico:'30',test:s=>s.best>=30},
-  {id:'s100',t:'100-day streak',ico:'100',test:s=>s.best>=100},
-  {id:'sh250',t:'250 shots',ico:'250',test:s=>s.cat.shoot>=250},
-  {id:'sh1000',t:'1,000 shots',ico:'1K',test:s=>s.cat.shoot>=1000},
-  {id:'st1000',t:'1,000 stickhandles',ico:'1K',test:s=>s.cat.stick>=1000},
-  {id:'fit30',t:'30 workouts',ico:'30',test:s=>s.catDays.fit>=30},
-  {id:'g3',t:'3-star game',ico:'★★★',test:s=>s.threeStar>=1},
-  {id:'ex10',t:'10 extras',ico:'10',test:s=>s.extras>=10},
+  {id:'first',t:'First habit',ico:'🌱',test:s=>s.totalDone>=1},
+  {id:'day1',t:'First full day',ico:'✅',test:s=>s.fullDays>=1},
+  {id:'s3',t:'3-day streak',ico:'🔥',test:s=>s.best>=3},
+  {id:'s7',t:'7-day streak',ico:'7️⃣',test:s=>s.best>=7},
+  {id:'s14',t:'14-day streak',ico:'⚡',test:s=>s.best>=14},
+  {id:'s30',t:'30-day streak',ico:'🌙',test:s=>s.best>=30},
+  {id:'s100',t:'100-day streak',ico:'💯',test:s=>s.best>=100},
+  {id:'h50',t:'50 habits done',ico:'📘',test:s=>s.totalDone>=50},
+  {id:'h250',t:'250 habits done',ico:'📚',test:s=>s.totalDone>=250},
+  {id:'h1000',t:'1,000 habits done',ico:'🏛️',test:s=>s.totalDone>=1000},
+  {id:'fd20',t:'20 full days',ico:'📅',test:s=>s.fullDays>=20},
+  {id:'ex10',t:'10 extras',ico:'⭐',test:s=>s.extras>=10},
   {id:'goal1',t:'First goal smashed',ico:'🎯',test:()=>S.goals.some(g=>g.done)},
-  {id:'gm1',t:'First game logged',ico:'🥅',test:()=>S.games.some(g=>g.result)},
-  {id:'gmAll',t:'Hit every target',ico:'💯',test:()=>S.games.some(g=>g.result&&g.hits>0&&g.hits===Object.keys(g.targets).length+(g.effort?1:0))},
-  {id:'g10',t:'10 season goals',ico:'10',test:()=>gameStats().goals>=10},
-  {id:'l5',t:'Level 5',ico:'L5',test:s=>s.level>=5},
-  {id:'l10',t:'Level 10',ico:'L10',test:s=>s.level>=10}
+  {id:'l5',t:'Level 5',ico:'🥉',test:s=>s.level>=5},
+  {id:'l10',t:'Level 10',ico:'🥈',test:s=>s.level>=10},
+  {id:'l15',t:'Level 15',ico:'🥇',test:s=>s.level>=15},
+  /* pet */
+  {id:'pHome',t:'Puppy came home',ico:'🏠',test:()=>!!S.pet},
+  {id:'pMeal1',t:'First meal',ico:'🍽️',test:()=>!!S.pet&&(S.pet.g||0)>=1},
+  {id:'pMeal30',t:'30 meals served',ico:'🥣',test:()=>!!S.pet&&(S.pet.g||0)>=30},
+  {id:'pJunior',t:'Grew to Junior',ico:'🐾',test:()=>!!S.pet&&petStage()>=1},
+  {id:'pPro',t:'Grew to Pro',ico:'🦴',test:()=>!!S.pet&&petStage()>=2},
+  {id:'pLegend',t:'Legend puppy',ico:'👑',test:()=>!!S.pet&&petStage()>=4},
+  {id:'pBath5',t:'5 bubble baths',ico:'🛁',test:()=>!!S.pet&&Object.keys(S.pet.washOn||{}).length>=5},
+  {id:'pBuddies',t:'Buddies',ico:'💗',test:()=>!!S.pet&&bondLevel()>=1},
+  {id:'pBest',t:'Best friends',ico:'💞',test:()=>!!S.pet&&bondLevel()>=2},
+  {id:'pLine',t:'Friends for life',ico:'💖',test:()=>!!S.pet&&bondLevel()>=3},
+  {id:'pToy1',t:'First toy',ico:'🎾',test:()=>(S.supplies||[]).some(id=>(SUPPLIES.find(o=>o.id===id)||{}).kind==='toy')},
+  {id:'pDress',t:'Dressed up',ico:'🎀',test:()=>(S.wear||[]).length>=1},
+  {id:'pDen6',t:'Half the den',ico:'🛋️',test:()=>(S.den||[]).length>=6},
+  {id:'pDenAll',t:'Dream den',ico:'✨',test:()=>(S.den||[]).length>=DEN.length},
+  {id:'pBedroom',t:'Big bedroom',ico:'🛏️',test:()=>(S.denLevel||0)>=1},
+  {id:'pGarden',t:'Garden house',ico:'🌳',test:()=>(S.denLevel||0)>=2},
+  {id:'pTrips5',t:'5 night trips',ico:'🧳',test:()=>!!S.pet&&(S.pet.trips||0)>=5},
+  {id:'pCollect',t:'Blind box fan',ico:'📦',test:()=>(S.supplies||[]).filter(id=>(SUPPLIES.find(o=>o.id===id)||{}).rare).length>=1},
+  /* hockey pack only */
+  {id:'sh250',hk:1,t:'250 shots',ico:'🏒',test:s=>(s.cat.shoot||0)>=250},
+  {id:'sh1000',hk:1,t:'1,000 shots',ico:'🥅',test:s=>(s.cat.shoot||0)>=1000},
+  {id:'st1000',hk:1,t:'1,000 stickhandles',ico:'🪄',test:s=>(s.cat.stick||0)>=1000},
+  {id:'fit30',hk:1,t:'30 workouts',ico:'💪',test:s=>(s.catDays.fit||0)>=30},
+  {id:'g3',hk:1,t:'3-star game',ico:'🌟',test:s=>s.threeStar>=1},
+  {id:'gm1',hk:1,t:'First game logged',ico:'📋',test:()=>S.games.some(g=>g.result)},
+  {id:'gmAll',hk:1,t:'Hit every target',ico:'🎯',test:()=>S.games.some(g=>g.result&&g.hits>0&&g.hits===Object.keys(g.targets).length+(g.effort?1:0))},
+  {id:'g10',hk:1,t:'10 season goals',ico:'🚨',test:()=>gameStats().goals>=10}
 ];
+function badges(){return BADGES.filter(b=>S.hockey||!b.hk);}
 
 /* ---------- family sync (Firebase Firestore, REST) ---------- */
 const SYNC={projectId:'scarlett-rink',apiKey:'AIzaSyAoqkneklJjqcARhYzKdESZyoNak0X4nMA'};   /* filled in once the Firebase project exists */
@@ -1241,7 +1268,7 @@ function onDayFull(r,t){
   const fd=stats().fullDays;if(fd>0&&fd%5===0&&!S.chests.includes(fd)&&!S.chestPending){S.chestPending=fd;setTimeout(()=>toast('A treasure chest appeared!'),3600);}
   const earn=Math.floor(cs/7)*7;if(cs>=7&&earn>(S.freezeAt||0)){S.freezeAt=earn;if(S.freezes<MAX_FREEZES){S.freezes++;setTimeout(()=>toast(`${cs} days in a row! +1 streak freeze`),3000);}else setTimeout(()=>toast(`${cs} days in a row! Freeze bank is full`),3000);}
 }
-function checkBadges(){const st=stats();for(const b of BADGES){if(!S.badges.includes(b.id)&&b.test(st)){S.badges.push(b.id);setTimeout(()=>toast('Badge earned: '+b.t),900);}}save();}
+function checkBadges(){const st=stats();for(const b of badges()){if(!S.badges.includes(b.id)&&b.test(st)){S.badges.push(b.id);setTimeout(()=>toast('Badge earned: '+b.t),900);}}save();}
 
 function renderProgress(st){
   $('bestStreak').textContent=st.best;$('totalXp').textContent=st.xp;
@@ -1253,7 +1280,7 @@ function renderProgress(st){
       i.title=k;col.appendChild(i);}
     h.appendChild(col);}
   $('totals').innerHTML=cats().map(c=>`<div class="card"><div class="eyebrow">${c.name}</div><div class="big num" style="color:${c.color}">${c.id==='fit'?st.catDays.fit:S.hockey?(st.cat[c.id]||0).toLocaleString():(st.catDays[c.id]||0)}</div><div class="help">${c.id==='fit'?'workouts':!S.hockey?'days done':c.id==='shoot'?'shots':'reps'}</div></div>`).join('');
-  $('badges').innerHTML=BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?'':'locked'}"><div class="ico">${b.ico}</div><div class="t">${b.t}</div></div>`).join('');
+  $('badges').innerHTML=badges().map(b=>`<div class="badge ${S.badges.includes(b.id)?'':'locked'}"><div class="ico">${b.ico}</div><div class="t">${b.t}</div></div>`).join('');
   $('rewardList').innerHTML=S.rewards.length?S.rewards.map(r=>{const u=unlocked(r,st);return `<div class="reward"><div><div>${esc(r.text)}</div><div class="cond">${condText(r)}</div></div>${r.claimed?'<span class="chip claimed">Claimed</span>':u?'<span class="chip unlocked">Unlocked!</span>':'<span class="chip">Locked</span>'}</div>`;}).join(''):'<p class="help">No rewards yet. Add some in Coach.</p>';
 }
 function unlocked(r,st){return r.type==='streak'?st.best>=r.value:r.type==='level'?st.level>=r.value:false;}
@@ -1373,10 +1400,10 @@ function openTrip(){const tr=S.pet&&S.pet.trip;if(!tr||tr.opened)return;tr.opene
   else if(tr.prize.kind==='snacks'){earnSnacks(tr.prize.n);what=`${tr.prize.n} snack${tr.prize.n>1?'s':''}`;}
   else{const pool=boxPool();if(pool.length){const w=winItem(pool[Math.floor(Math.random()*pool.length)]);what=w.html;}else{addPucks(3,'Souvenir from '+S.pet.name);what='3 coins';}}
   save();confetti();sfx('ding');$('tripBody').innerHTML=`<div class="trip-story">Last night ${esc(S.pet.name)} ${tr.story}.</div><div class="trip-prize pop">Brought back: ${what}</div>`;$('tripOpen').hidden=true;setTimeout(render,2500);}
-function petReact(kind,line){const m=$('petPic')&&!$('petPic').hidden?$('petPic'):$('mascot');if(!m)return;['petPic','mascot'].forEach(id=>$(id)&&$(id).classList.remove('bounce','hop','spin','slide','nap'));void m.offsetWidth;
-  const bond=bondLevel();const k=kind==='hop'&&bond>=1&&Math.random()<.35?'spin':kind;m.classList.add(k);
-  if(line){$('say').textContent=line;}if(kind==='pat')hearts();}
-function hearts(n){const h=$('heroBox');if(!h)return;n=n||4;for(let i=0;i<n;i++){const e=document.createElement('span');e.className='heart';e.textContent=['💗','💖','💕','✨'][i%4];e.style.left=(20+Math.random()*60)+'%';e.style.animationDelay=(i*120)+'ms';h.appendChild(e);setTimeout(()=>e.remove(),1600);}}
+function petReact(kind,line){const m=$('petPic')&&!$('petPic').hidden?$('petPic'):$('mascot');if(!m)return;['petPic','mascot','denPet'].forEach(id=>$(id)&&$(id).classList.remove('bounce','hop','spin','slide','nap'));void m.offsetWidth;
+  const bond=bondLevel();const k=kind==='hop'&&bond>=1&&Math.random()<.35?'spin':kind;m.classList.add(k);const dp=$('denPet');if(dp&&!dp.hidden)dp.classList.add(k);
+  if(line){$('say').textContent=line;const ds=$('denSay');if(ds){ds.textContent=line;clearTimeout(window._dsT);window._dsT=setTimeout(()=>{ds.textContent='';},3500);}}if(kind==='pat')hearts();}
+function hearts(n){const dv=$('view-me');const dw=$('denPet')&&$('denPet').parentNode;const h=(dv&&!dv.hidden&&dw)?dw:$('heroBox');if(!h)return;n=n||4;for(let i=0;i<n;i++){const e=document.createElement('span');e.className='heart';e.textContent=['💗','💖','💕','✨'][i%4];e.style.left=(20+Math.random()*60)+'%';e.style.animationDelay=(i*120)+'ms';h.appendChild(e);setTimeout(()=>e.remove(),1600);}}
 function bondLevel(){const h=S.pet?S.pet.hearts||0:0;let i=0;for(let k=0;k<BOND.length;k++)if(h>=BOND[k][1])i=k;return i;}
 function petLog(t){if(!S.pet)return;S.pet.log=S.pet.log||[];S.pet.log.unshift({d:today(),t});S.pet.log=S.pet.log.slice(0,40);}
 function addHearts(n){if(!S.pet)return;const b=bondLevel();S.pet.hearts=(S.pet.hearts||0)+n;const a=bondLevel();if(a>b){const msg=`${S.pet.name} and you are ${BOND[a][0]}!`;petLog(msg);setTimeout(()=>{confetti();sfx('level');toast(msg);},400);}}
@@ -1459,6 +1486,10 @@ function renderPet(){const p=S.pet;$('eggCard').hidden=!!p;if(!p&&!$('picks').ch
   syncMood();$('snackCount').textContent=`${p.snacks||0} snack${p.snacks===1?'':'s'}`;
   const fav=FAV[p.species];$('foodRow').innerHTML=FOODS.map(f=>{const have=f.pantry?(pantry()[f.id]||0):null;const dis=f.pantry?!(have>0):(p.snacks||0)<f.cost;return `<button class="food ${f.id===fav?'fav':''} ${f.pantry&&!have?'empty':''}" data-f="${f.id}" ${dis?'disabled':''} title="${f.t}"><span class="fi">${f.ico}</span><span class="fc">${f.pantry?('×'+have):f.cost+'🍪'}</span>${f.id===fav?'<span class="favtag">fav</span>':''}</button>`;}).join('');
   $('foodRow').querySelectorAll('.food').forEach(b=>b.onclick=()=>feedPet(b.dataset.f));
+  if($('denAct')){$('denAct').hidden=false;$('denFood').innerHTML=$('foodRow').innerHTML;$('denFood').querySelectorAll('.food').forEach(b=>b.onclick=()=>feedPet(b.dataset.f));
+    const acts=[['wash','🛁 Wash ×'+(careKit().shampoo||0)],['play','🎾 Play'],['pat','🤍 Pat'],['nap','💤 Nap']];if(careKit().brush)acts.push(['brush','🪮 Brush']);if(careKit().toothbrush)acts.push(['teeth','🪥 Teeth']);
+    $('denPlay').innerHTML=acts.map(([k,l])=>`<button class="play" data-p="${k}">${l}</button>`).join('');$('denPlay').querySelectorAll('.play').forEach(b=>b.onclick=()=>playPet(b.dataset.p));
+    const st2=petStats();$('denHint').textContent=st2.tummy<40?`${p.name} is hungry. Tap a food to feed.`:st2.clean<40?`${p.name} needs a bath.`:st2.happy<40?`${p.name} wants to play.`:`Tap ${p.name} to say hi, or pick a food to feed.`;}
   const pl=(p.playOn||{})[today()]||0;$('heartText').textContent=`💗 ${p.hearts||0} · ${BOND[bondLevel()][0]}${pl>=3?' · played out for today':''}`;
   makeTrip();const tr=p.trip;if(tr&&tr.date===today()&&!tr.opened){$('tripCard').hidden=false;$('tripBody').innerHTML=`<div class="trip-story">${esc(p.name)} went somewhere last night and came back with something.</div>`;$('tripOpen').hidden=false;}
   const t=today();if(resting(t)){$('careCard').hidden=false;const done=(S.days[t]||{}).care||[];
@@ -1514,9 +1545,9 @@ function renderDen(){const el=$('den');if(!el)return;const has=id=>(S.den||[]).i
   if(has('mininet'))g+=pk('M60 205V165h50v40',{f:'#fff'})+pk('M60 205V165h50v40',{c:'#ff7aa2',w:3.5})+pk('M70 172v33M80 172v33M90 172v33M100 172v33M60 182h50M60 194h50',{w:1,c:'#a08a7c'});
   const toys=SUPPLIES.filter(o=>o.kind==='toy'&&S.supplies.includes(o.id));const spots=[[50,205],[345,210],[20,165],[380,170],[120,212],[300,160]];
   toys.slice(0,6).forEach((o,i)=>{const [x,y]=spots[i];g+=`<text x="${x}" y="${y}" font-size="22" text-anchor="middle">${o.ico}</text>`;});
-  const pic=$('denPet');const files=S.pet&&S.pet.species?petArtFiles('happy'):[];const f=files.find(f=>ART_OK[f]);
-  if(pic){if(f){pic.src=ART+f;pic.hidden=false;}else pic.hidden=true;}
-  if(!f)g+=`<g transform="translate(150 118) scale(0.95)">${document.getElementById('mascot').innerHTML}</g>`;
+  const pic=$('denPet'),wrap=pic&&pic.parentNode;const files=petArtFiles('happy');
+  if(pic){let i=0;const next=()=>{while(i<files.length&&ART_OK[files[i]]===false)i++;if(i>=files.length){pic.hidden=true;wrap.classList.remove('haspic');return;}const f=files[i++];const im=new Image();im.onload=()=>{ART_OK[f]=true;pic.src=im.src;pic.hidden=false;wrap.classList.add('haspic');};im.onerror=()=>{ART_OK[f]=false;next();};im.src=ART+f;};next();}
+  g+=`<g class="denpetsvg" transform="translate(150 118) scale(0.95)">${document.getElementById('mascot').innerHTML}</g>`;
   el.innerHTML=g;$('denCount').textContent=`${tier.t} · ${(S.den||[]).length} of ${DEN.length} things`;$('denTitle').textContent=(S.pet?S.pet.name:'Pet')+"'s den";
   const up=$('denUp'),nx=DEN_TIERS[lvl+1];if(up){up.hidden=!nx;if(nx){up.textContent=`Upgrade to ${nx.t} · ${nx.cost} 🪙`;up.disabled=S.pucks<nx.cost;up.onclick=()=>{if(!spendPucks(nx.cost,'Den: '+nx.t))return;S.denLevel=lvl+1;if(S.pet)petLog(`Moved into the ${nx.t.toLowerCase()}!`);save();confetti();sfx('level');toast(`Welcome to the ${nx.t}!`);render();};}}}
 function renderDiary(){const el=$('diary');if(!el)return;const p=S.pet;$('diaryCard').hidden=!p;if(!p)return;
@@ -2002,7 +2033,7 @@ const EGG_ART=`<g filter="url(#pencil)">${pk('M100 40c34 0 56 40 56 78s-22 58-56
 $('hatchBtn').onclick=()=>{const sp=pickSp,nm=$('petNameIn').value.trim();openBox({title:S.hockey?'A NEW TEAMMATE':'A NEW FRIEND',sub:'Tap the box!',art:BOX_ART,roll:()=>{hatchPet(sp,nm);return {html:`<div class="ico">${petSvg()}</div>${esc(S.pet.name)}!`,sub:'Yours to raise. Feed it snacks from your habits and watch it grow up.'};}});};
 function puckTalk(){let i=0;try{i=Number(localStorage.getItem(TALK_KEY)||0);}catch(e){}const st=stats();const sl=S.pet&&PET_TALK[S.pet.species];const line=(sl&&i%2)?sl[Math.floor(i/2)%sl.length]:TALK[i%TALK.length](st);try{localStorage.setItem(TALK_KEY,String((i+1)%TALK.length));}catch(e){}
   const m=$('mascot');m.classList.remove('bounce');void m.offsetWidth;m.classList.add('bounce');sfx('tap');buzz(8);$('say').textContent=line;}
-$('mascot').classList.add('talk');$('mascot').setAttribute('role','button');$('mascot').setAttribute('aria-label','Tap the puck');$('mascot').removeAttribute('aria-hidden');$('mascot').onclick=puckTalk;
+$('mascot').classList.add('talk');$('mascot').setAttribute('role','button');$('mascot').setAttribute('aria-label','Tap the puck');$('mascot').removeAttribute('aria-hidden');$('mascot').onclick=puckTalk;$('petPic').onclick=puckTalk;$('denPet').onclick=puckTalk;$('denPet').style.cursor='pointer';
 
 /* ---------- boot ---------- */
 load();settle();checkBadges();render();startSync();
